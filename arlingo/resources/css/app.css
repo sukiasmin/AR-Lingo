@@ -237,6 +237,66 @@ tbody tr:hover { background: #f7faff; }
 .ar-word-id { font-size: 1.8rem; font-weight: 900; }
 .ar-word-en { font-size: 1.2rem; color: rgba(255,255,255,0.8); margin-bottom: 12px; }
 .ar-audio-buttons { display: flex; gap: 8px; justify-content: center; }
+.ar-scale-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    pointer-events: all;
+}
+.ar-scale-control input[type=range] {
+    flex: 1;
+    accent-color: var(--primary);
+    height: 4px;
+}
+.scale-btn {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: all;
+}
+.ar-position-control {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    pointer-events: all;
+}
+.ar-dpad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.dpad-row {
+    display: flex;
+    gap: 2px;
+}
+.dpad-btn {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 10px;
+    width: 64px;
+    height: 64px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: all;
+}
+.dpad-reset {
+    background: rgba(255,255,255,0.25);
+    font-size: 1.1rem;
+}
 .ar-back-btn {
     position: fixed;
     top: 16px; left: 16px;

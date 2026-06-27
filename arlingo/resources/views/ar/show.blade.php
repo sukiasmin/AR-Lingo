@@ -49,6 +49,22 @@
             <button class="btn btn-secondary btn-sm" id="btnPlayId">🔊 Indonesia</button>
             <button class="btn btn-primary btn-sm" id="btnPlayEn">🔊 English</button>
         </div>
+        <div class="ar-scale-control">
+            <button class="scale-btn" id="btnScaleDown">−</button>
+            <input type="range" id="scaleSlider" min="1" max="10" value="5" step="1">
+            <button class="scale-btn" id="btnScaleUp">+</button>
+        </div>
+        <div class="ar-position-control">
+            <div class="ar-dpad">
+                <button class="dpad-btn" id="btnUp">▲</button>
+                <div class="dpad-row">
+                    <button class="dpad-btn" id="btnLeft">◀</button>
+                    <button class="dpad-btn dpad-reset" id="btnReset">●</button>
+                    <button class="dpad-btn" id="btnRight">▶</button>
+                </div>
+                <button class="dpad-btn" id="btnDown">▼</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -94,7 +110,69 @@ const wordEn   = document.getElementById('wordEn');
 const scanHint = document.getElementById('scanHint');
 const btnId    = document.getElementById('btnPlayId');
 const btnEn    = document.getElementById('btnPlayEn');
+const scaleSlider   = document.getElementById('scaleSlider');
+const btnScaleDown  = document.getElementById('btnScaleDown');
+const btnScaleUp    = document.getElementById('btnScaleUp');
 let currentAudioId = null, currentAudioEn = null;
+let currentModel   = null;
+let modelPos = { x: 0, y: 0, z: 0 };
+const POS_STEP = 0.05;
+
+function applyPosition() {
+    if (!currentModel) return;
+    currentModel.setAttribute('position', `${modelPos.x} ${modelPos.y} ${modelPos.z}`);
+}
+
+document.getElementById('btnUp').addEventListener('click',    () => { modelPos.y += POS_STEP; applyPosition(); });
+document.getElementById('btnDown').addEventListener('click',  () => { modelPos.y -= POS_STEP; applyPosition(); });
+document.getElementById('btnLeft').addEventListener('click',  () => { modelPos.x -= POS_STEP; applyPosition(); });
+document.getElementById('btnRight').addEventListener('click', () => { modelPos.x += POS_STEP; applyPosition(); });
+document.getElementById('btnReset').addEventListener('click', () => { modelPos = { x: 0, y: 0, z: 0 }; applyPosition(); });
+
+const SCALE_STEPS = [0.04, 0.06, 0.08, 0.1, 0.14, 0.18, 0.24, 0.32, 0.42, 0.55];
+
+function applyScale(stepIndex) {
+    if (!currentModel) return;
+    const s = SCALE_STEPS[stepIndex];
+    currentModel.setAttribute('scale', `${s} ${s} ${s}`);
+}
+
+scaleSlider.addEventListener('input', () => applyScale(parseInt(scaleSlider.value) - 1));
+
+btnScaleDown.addEventListener('click', () => {
+    const v = Math.max(1, parseInt(scaleSlider.value) - 1);
+    scaleSlider.value = v;
+    applyScale(v - 1);
+});
+btnScaleUp.addEventListener('click', () => {
+    const v = Math.min(10, parseInt(scaleSlider.value) + 1);
+    scaleSlider.value = v;
+    applyScale(v - 1);
+});
+
+// Pinch-to-zoom
+let pinchStartDist = null;
+let pinchStartStep = 5;
+document.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        pinchStartStep = parseInt(scaleSlider.value);
+    }
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pinchStartDist) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const delta = Math.round((dist - pinchStartDist) / 30);
+        const newStep = Math.min(10, Math.max(1, pinchStartStep + delta));
+        scaleSlider.value = newStep;
+        applyScale(newStep - 1);
+    }
+}, { passive: true });
+document.addEventListener('touchend', () => { pinchStartDist = null; }, { passive: true });
 
 function stopAllAudio() {
     document.querySelectorAll('audio').forEach(a => { a.pause(); a.currentTime = 0; });
@@ -111,6 +189,11 @@ document.querySelectorAll('.ar-target').forEach(target => {
         wordEn.textContent = vocabEn;
         currentAudioId = audioId;
         currentAudioEn = audioEn;
+        currentModel   = target.querySelector('a-gltf-model');
+        modelPos = { x: 0, y: 0, z: 0 };
+        scaleSlider.value = 5;
+        applyScale(4);
+        applyPosition();
         infoCard.classList.add('visible');
         scanHint.style.display = 'none';
     });
@@ -121,6 +204,7 @@ document.querySelectorAll('.ar-target').forEach(target => {
         stopAllAudio();
         currentAudioId = null;
         currentAudioEn = null;
+        currentModel   = null;
     });
 });
 
