@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php artisan *)",
+      "Bash(curl -s http://localhost:8000)",
+      "Bash(git remote *)"
+    ]
+  }
+}

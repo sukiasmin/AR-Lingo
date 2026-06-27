@@ -1,0 +1,138 @@
+{{-- TODO: samakan dengan docs/design/10-mode-ar.png --}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Mode AR — AR Lingo</title>
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    @vite('resources/css/app.css')
+</head>
+<body class="ar-page">
+
+@php
+    function arAssetUrl(string $path): string {
+        if (str_starts_with($path, 'assets/')) {
+            return asset($path);
+        }
+        return asset('storage/' . $path);
+    }
+    $mindPath = $mindTarget && $mindTarget->mind_path
+        ? asset('storage/' . $mindTarget->mind_path)
+        : null;
+@endphp
+
+@if(!$mindPath || $vocabularies->isEmpty())
+<div style="min-height:100vh;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;">
+    <div style="font-size:3rem;margin-bottom:16px;">⚠️</div>
+    <h2 style="margin-bottom:8px;">Konten AR Belum Siap</h2>
+    <p style="color:rgba(255,255,255,0.7);margin-bottom:24px;">
+        Marker belum dikompilasi. Guru perlu menambahkan konten dan menunggu proses selesai.
+    </p>
+    <a href="{{ url()->previous() }}" class="btn btn-outline" style="color:#fff;border-color:#fff;">← Kembali</a>
+</div>
+@else
+
+<button class="ar-back-btn" onclick="history.back()">←</button>
+
+<div class="ar-scan-hint" id="scanHint">
+    <div class="hint-icon">📷</div>
+    <p>Arahkan kamera ke marker</p>
+</div>
+
+<div class="ar-ui-overlay">
+    <div class="ar-info-card" id="arInfoCard">
+        <div class="ar-word-id" id="wordId">—</div>
+        <div class="ar-word-en" id="wordEn">—</div>
+        <div class="ar-audio-buttons">
+            <button class="btn btn-secondary btn-sm" id="btnPlayId">🔊 Indonesia</button>
+            <button class="btn btn-primary btn-sm" id="btnPlayEn">🔊 English</button>
+        </div>
+    </div>
+</div>
+
+<a-scene
+    mindar-image="imageTargetSrc: {{ $mindPath }}; maxTrack: 1; uiScanning: #scanHint;"
+    color-space="sRGB"
+    renderer="colorManagement: true; physicallyCorrectLights: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+        @foreach($vocabularies as $vocab)
+            <a-asset-item id="model-{{ $vocab->target_index }}" src="{{ arAssetUrl($vocab->model_path) }}"></a-asset-item>
+            <audio id="audio-id-{{ $vocab->target_index }}" src="{{ arAssetUrl($vocab->audio_id_path) }}" preload="auto"></audio>
+            <audio id="audio-en-{{ $vocab->target_index }}" src="{{ arAssetUrl($vocab->audio_en_path) }}" preload="auto"></audio>
+        @endforeach
+    </a-assets>
+
+    <a-camera></a-camera>
+
+    @foreach($vocabularies as $vocab)
+    <a-entity mindar-image-target="targetIndex: {{ $vocab->target_index }}"
+              data-vocab-id="{{ $vocab->nama_id }}"
+              data-vocab-en="{{ $vocab->nama_en }}"
+              data-audio-id="audio-id-{{ $vocab->target_index }}"
+              data-audio-en="audio-en-{{ $vocab->target_index }}"
+              class="ar-target">
+        <a-gltf-model
+            src="#model-{{ $vocab->target_index }}"
+            position="0 0 0"
+            rotation="0 0 0"
+            scale="0.1 0.1 0.1"
+            animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear">
+        </a-gltf-model>
+    </a-entity>
+    @endforeach
+</a-scene>
+
+<script>
+const infoCard = document.getElementById('arInfoCard');
+const wordId   = document.getElementById('wordId');
+const wordEn   = document.getElementById('wordEn');
+const scanHint = document.getElementById('scanHint');
+const btnId    = document.getElementById('btnPlayId');
+const btnEn    = document.getElementById('btnPlayEn');
+let currentAudioId = null, currentAudioEn = null;
+
+function stopAllAudio() {
+    document.querySelectorAll('audio').forEach(a => { a.pause(); a.currentTime = 0; });
+}
+
+document.querySelectorAll('.ar-target').forEach(target => {
+    target.addEventListener('targetFound', () => {
+        const vocabId  = target.dataset.vocabId;
+        const vocabEn  = target.dataset.vocabEn;
+        const audioId  = document.getElementById(target.dataset.audioId);
+        const audioEn  = document.getElementById(target.dataset.audioEn);
+
+        wordId.textContent = vocabId;
+        wordEn.textContent = vocabEn;
+        currentAudioId = audioId;
+        currentAudioEn = audioEn;
+        infoCard.classList.add('visible');
+        scanHint.style.display = 'none';
+    });
+
+    target.addEventListener('targetLost', () => {
+        infoCard.classList.remove('visible');
+        scanHint.style.display = '';
+        stopAllAudio();
+        currentAudioId = null;
+        currentAudioEn = null;
+    });
+});
+
+btnId.addEventListener('click', () => {
+    stopAllAudio();
+    if (currentAudioId) { currentAudioId.play(); }
+});
+btnEn.addEventListener('click', () => {
+    stopAllAudio();
+    if (currentAudioEn) { currentAudioEn.play(); }
+});
+</script>
+@endif
+</body>
+</html>
