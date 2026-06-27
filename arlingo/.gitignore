@@ -27,3 +27,5 @@ Thumbs.db
 /database/*.sqlite-shm
 /database/*.sqlite-wal
 /scripts/mind-compiler/node_modules
+CLAUDE.md
+.claude/
