@@ -38,5 +38,5 @@ Route::middleware('kelas.session')->group(function () {
 });
 
 // AR
-Route::get('/ar/tamu', [ARController::class, 'guest'])->name('ar.guest');
 Route::get('/ar/{kode_kelas}', [ARController::class, 'show'])->name('ar.show');
+Route::post('/ar/vocab/{id}/position', [ARController::class, 'savePosition'])->name('ar.vocab.position');

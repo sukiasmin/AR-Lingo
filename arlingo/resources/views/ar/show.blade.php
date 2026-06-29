@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Mode AR — AR Lingo</title>
     <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -12,10 +13,9 @@
 <body class="ar-page">
 
 @php
-    function arAssetUrl(string $path): string {
-        if (str_starts_with($path, 'assets/')) {
-            return asset($path);
-        }
+    function arAssetUrl(?string $path): string {
+        if (!$path) return '';
+        if (str_starts_with($path, 'assets/')) return asset($path);
         return asset('storage/' . $path);
     }
     $mindPath = $mindTarget && $mindTarget->mind_path
@@ -49,6 +49,11 @@
             <button class="btn btn-secondary btn-sm" id="btnPlayId">🔊 Indonesia</button>
             <button class="btn btn-primary btn-sm" id="btnPlayEn">🔊 English</button>
         </div>
+        @if($isGuru ?? false)
+        <button class="btn btn-sm" id="btnSavePosition" style="width:100%;margin-top:6px;background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);">
+            💾 Simpan Ukuran
+        </button>
+        @endif
         <div class="ar-scale-control">
             <button class="scale-btn" id="btnScaleDown">−</button>
             <input type="range" id="scaleSlider" min="1" max="10" value="5" step="1">
@@ -78,8 +83,12 @@
     <a-assets>
         @foreach($vocabularies as $vocab)
             <a-asset-item id="model-{{ $vocab->target_index }}" src="{{ arAssetUrl($vocab->model_path) }}"></a-asset-item>
+            @if($vocab->audio_id_path)
             <audio id="audio-id-{{ $vocab->target_index }}" src="{{ arAssetUrl($vocab->audio_id_path) }}" preload="auto"></audio>
+            @endif
+            @if($vocab->audio_en_path)
             <audio id="audio-en-{{ $vocab->target_index }}" src="{{ arAssetUrl($vocab->audio_en_path) }}" preload="auto"></audio>
+            @endif
         @endforeach
     </a-assets>
 
@@ -91,6 +100,10 @@
               data-vocab-en="{{ $vocab->nama_en }}"
               data-audio-id="audio-id-{{ $vocab->target_index }}"
               data-audio-en="audio-en-{{ $vocab->target_index }}"
+              data-db-id="{{ $vocab->id ?? '' }}"
+              data-default-scale="{{ $vocab->default_scale ?? 0.14 }}"
+              data-default-pos-x="{{ $vocab->default_pos_x ?? 0.0 }}"
+              data-default-pos-y="{{ $vocab->default_pos_y ?? 0.0 }}"
               class="ar-target">
         <a-gltf-model
             src="#model-{{ $vocab->target_index }}"
@@ -110,17 +123,33 @@ const wordEn   = document.getElementById('wordEn');
 const scanHint = document.getElementById('scanHint');
 const btnId    = document.getElementById('btnPlayId');
 const btnEn    = document.getElementById('btnPlayEn');
-const scaleSlider   = document.getElementById('scaleSlider');
-const btnScaleDown  = document.getElementById('btnScaleDown');
-const btnScaleUp    = document.getElementById('btnScaleUp');
+const btnSave  = document.getElementById('btnSavePosition');
+const scaleSlider  = document.getElementById('scaleSlider');
+const btnScaleDown = document.getElementById('btnScaleDown');
+const btnScaleUp   = document.getElementById('btnScaleUp');
+
 let currentAudioId = null, currentAudioEn = null;
 let currentModel   = null;
+let currentDbId    = null;
 let modelPos = { x: 0, y: 0, z: 0 };
 const POS_STEP = 0.05;
+
+const SCALE_STEPS = [0.04, 0.06, 0.08, 0.1, 0.14, 0.18, 0.24, 0.32, 0.42, 0.55];
+
+function findClosestStepIndex(scale) {
+    return SCALE_STEPS.reduce((best, s, i) =>
+        Math.abs(s - scale) < Math.abs(SCALE_STEPS[best] - scale) ? i : best, 0);
+}
 
 function applyPosition() {
     if (!currentModel) return;
     currentModel.setAttribute('position', `${modelPos.x} ${modelPos.y} ${modelPos.z}`);
+}
+
+function applyScale(stepIndex) {
+    if (!currentModel) return;
+    const s = SCALE_STEPS[stepIndex];
+    currentModel.setAttribute('scale', `${s} ${s} ${s}`);
 }
 
 document.getElementById('btnUp').addEventListener('click',    () => { modelPos.y += POS_STEP; applyPosition(); });
@@ -129,30 +158,18 @@ document.getElementById('btnLeft').addEventListener('click',  () => { modelPos.x
 document.getElementById('btnRight').addEventListener('click', () => { modelPos.x += POS_STEP; applyPosition(); });
 document.getElementById('btnReset').addEventListener('click', () => { modelPos = { x: 0, y: 0, z: 0 }; applyPosition(); });
 
-const SCALE_STEPS = [0.04, 0.06, 0.08, 0.1, 0.14, 0.18, 0.24, 0.32, 0.42, 0.55];
-
-function applyScale(stepIndex) {
-    if (!currentModel) return;
-    const s = SCALE_STEPS[stepIndex];
-    currentModel.setAttribute('scale', `${s} ${s} ${s}`);
-}
-
 scaleSlider.addEventListener('input', () => applyScale(parseInt(scaleSlider.value) - 1));
-
 btnScaleDown.addEventListener('click', () => {
     const v = Math.max(1, parseInt(scaleSlider.value) - 1);
-    scaleSlider.value = v;
-    applyScale(v - 1);
+    scaleSlider.value = v; applyScale(v - 1);
 });
 btnScaleUp.addEventListener('click', () => {
     const v = Math.min(10, parseInt(scaleSlider.value) + 1);
-    scaleSlider.value = v;
-    applyScale(v - 1);
+    scaleSlider.value = v; applyScale(v - 1);
 });
 
 // Pinch-to-zoom
-let pinchStartDist = null;
-let pinchStartStep = 5;
+let pinchStartDist = null, pinchStartStep = 5;
 document.addEventListener('touchstart', e => {
     if (e.touches.length === 2) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -165,11 +182,9 @@ document.addEventListener('touchmove', e => {
     if (e.touches.length === 2 && pinchStartDist) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const dist = Math.hypot(dx, dy);
-        const delta = Math.round((dist - pinchStartDist) / 30);
+        const delta = Math.round((Math.hypot(dx, dy) - pinchStartDist) / 30);
         const newStep = Math.min(10, Math.max(1, pinchStartStep + delta));
-        scaleSlider.value = newStep;
-        applyScale(newStep - 1);
+        scaleSlider.value = newStep; applyScale(newStep - 1);
     }
 }, { passive: true });
 document.addEventListener('touchend', () => { pinchStartDist = null; }, { passive: true });
@@ -180,22 +195,26 @@ function stopAllAudio() {
 
 document.querySelectorAll('.ar-target').forEach(target => {
     target.addEventListener('targetFound', () => {
-        const vocabId  = target.dataset.vocabId;
-        const vocabEn  = target.dataset.vocabEn;
-        const audioId  = document.getElementById(target.dataset.audioId);
-        const audioEn  = document.getElementById(target.dataset.audioEn);
-
-        wordId.textContent = vocabId;
-        wordEn.textContent = vocabEn;
-        currentAudioId = audioId;
-        currentAudioEn = audioEn;
+        wordId.textContent = target.dataset.vocabId;
+        wordEn.textContent = target.dataset.vocabEn;
+        currentAudioId = document.getElementById(target.dataset.audioId);
+        currentAudioEn = document.getElementById(target.dataset.audioEn);
         currentModel   = target.querySelector('a-gltf-model');
+        currentDbId    = target.dataset.dbId;
+
+        // Posisi selalu mulai dari tengah marker (konsisten dari semua sudut kamera)
         modelPos = { x: 0, y: 0, z: 0 };
-        scaleSlider.value = 5;
-        applyScale(4);
         applyPosition();
+
+        // Scale pakai nilai tersimpan per kosakata
+        const defaultScale = parseFloat(target.dataset.defaultScale) || 0.14;
+        const stepIndex = findClosestStepIndex(defaultScale);
+        scaleSlider.value = stepIndex + 1;
+        applyScale(stepIndex);
+
         infoCard.classList.add('visible');
         scanHint.style.display = 'none';
+        if (btnSave) btnSave.textContent = '💾 Simpan Ukuran';
     });
 
     target.addEventListener('targetLost', () => {
@@ -205,17 +224,41 @@ document.querySelectorAll('.ar-target').forEach(target => {
         currentAudioId = null;
         currentAudioEn = null;
         currentModel   = null;
+        currentDbId    = null;
     });
 });
 
-btnId.addEventListener('click', () => {
-    stopAllAudio();
-    if (currentAudioId) { currentAudioId.play(); }
-});
-btnEn.addEventListener('click', () => {
-    stopAllAudio();
-    if (currentAudioEn) { currentAudioEn.play(); }
-});
+btnId.addEventListener('click', () => { stopAllAudio(); if (currentAudioId) currentAudioId.play(); });
+btnEn.addEventListener('click', () => { stopAllAudio(); if (currentAudioEn) currentAudioEn.play(); });
+
+// Simpan posisi & ukuran ke database (hanya guru)
+if (btnSave) {
+    btnSave.addEventListener('click', () => {
+        if (!currentDbId || !currentModel) return;
+
+        const scale = SCALE_STEPS[parseInt(scaleSlider.value) - 1];
+        btnSave.textContent = '⏳ Menyimpan...';
+        btnSave.disabled = true;
+
+        fetch(`/ar/vocab/${currentDbId}/position`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify({ scale }),
+        })
+        .then(r => r.json())
+        .then(data => {
+            btnSave.textContent = data.success ? '✓ Tersimpan!' : '✗ Gagal';
+        })
+        .catch(() => { btnSave.textContent = '✗ Gagal'; })
+        .finally(() => {
+            btnSave.disabled = false;
+            setTimeout(() => { btnSave.textContent = '💾 Simpan Ukuran'; }, 2500);
+        });
+    });
+}
 </script>
 @endif
 </body>

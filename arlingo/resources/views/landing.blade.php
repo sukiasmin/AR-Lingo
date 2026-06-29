@@ -23,11 +23,6 @@
             <div class="landing-card-title">Murid</div>
             <div class="landing-card-desc">Masuk dengan kode kelas</div>
         </a>
-        <a href="{{ route('ar.guest') }}" class="landing-card">
-            <div class="landing-card-icon">👀</div>
-            <div class="landing-card-title">Tamu</div>
-            <div class="landing-card-desc">Coba mode AR demo</div>
-        </a>
     </div>
 </div>
 </body>
