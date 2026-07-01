@@ -41,33 +41,59 @@
     <p>Arahkan kamera ke marker</p>
 </div>
 
+{{-- Penunjuk arah objek 3D (gaya Google Maps / GTA):
+     panah tepi layar menuntun saat objek berada di luar frame kamera. --}}
+<div class="ar-nav-arrow" id="arNavArrow">
+    <div class="ar-nav-rotor" id="arNavRotor">
+        <div class="ar-nav-icon">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+                <polygon points="50,8 90,92 50,70 10,92" />
+            </svg>
+        </div>
+    </div>
+    <span class="ar-nav-label" id="arNavLabel">Objek</span>
+</div>
+
 <div class="ar-ui-overlay">
     <div class="ar-info-card" id="arInfoCard">
         <div class="ar-word-id" id="wordId">—</div>
         <div class="ar-word-en" id="wordEn">—</div>
+
         <div class="ar-audio-buttons">
             <button class="btn btn-secondary btn-sm" id="btnPlayId">🔊 Indonesia</button>
             <button class="btn btn-primary btn-sm" id="btnPlayEn">🔊 English</button>
         </div>
-        @if($isGuru ?? false)
-        <button class="btn btn-sm" id="btnSavePosition" style="width:100%;margin-top:6px;background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);">
-            💾 Simpan Ukuran
+
+        <button class="ar-toggle-adjust" id="btnToggleAdjust" type="button">
+            <span>⚙️ Atur Ukuran &amp; Posisi</span>
+            <span class="toggle-chevron">▾</span>
         </button>
-        @endif
-        <div class="ar-scale-control">
-            <button class="scale-btn" id="btnScaleDown">−</button>
-            <input type="range" id="scaleSlider" min="1" max="10" value="5" step="1">
-            <button class="scale-btn" id="btnScaleUp">+</button>
-        </div>
-        <div class="ar-position-control">
-            <div class="ar-dpad">
-                <button class="dpad-btn" id="btnUp">▲</button>
-                <div class="dpad-row">
-                    <button class="dpad-btn" id="btnLeft">◀</button>
-                    <button class="dpad-btn dpad-reset" id="btnReset">●</button>
-                    <button class="dpad-btn" id="btnRight">▶</button>
+
+        <div class="ar-adjust-panel" id="adjustPanel">
+            @if($isGuru ?? false)
+            <button class="btn btn-sm ar-btn-save" id="btnSavePosition">💾 Simpan Ukuran</button>
+            @endif
+
+            <div class="ar-control-group">
+                <span class="ar-control-label">Ukuran</span>
+                <div class="ar-scale-control">
+                    <button class="scale-btn" id="btnScaleDown">−</button>
+                    <input type="range" id="scaleSlider" min="1" max="10" value="5" step="1">
+                    <button class="scale-btn" id="btnScaleUp">+</button>
                 </div>
-                <button class="dpad-btn" id="btnDown">▼</button>
+            </div>
+
+            <div class="ar-control-group">
+                <span class="ar-control-label">Posisi</span>
+                <div class="ar-dpad">
+                    <button class="dpad-btn" id="btnUp">▲</button>
+                    <div class="dpad-row">
+                        <button class="dpad-btn" id="btnLeft">◀</button>
+                        <button class="dpad-btn dpad-reset" id="btnReset">●</button>
+                        <button class="dpad-btn" id="btnRight">▶</button>
+                    </div>
+                    <button class="dpad-btn" id="btnDown">▼</button>
+                </div>
             </div>
         </div>
     </div>
@@ -127,6 +153,19 @@ const btnSave  = document.getElementById('btnSavePosition');
 const scaleSlider  = document.getElementById('scaleSlider');
 const btnScaleDown = document.getElementById('btnScaleDown');
 const btnScaleUp   = document.getElementById('btnScaleUp');
+const btnToggleAdjust = document.getElementById('btnToggleAdjust');
+const adjustPanel     = document.getElementById('adjustPanel');
+
+// Buka-tutup panel Ukuran & Posisi agar kartu tetap ringkas.
+btnToggleAdjust.addEventListener('click', () => {
+    adjustPanel.classList.toggle('open');
+    btnToggleAdjust.classList.toggle('open');
+});
+
+function closeAdjustPanel() {
+    adjustPanel.classList.remove('open');
+    btnToggleAdjust.classList.remove('open');
+}
 
 let currentAudioId = null, currentAudioEn = null;
 let currentModel   = null;
@@ -214,12 +253,14 @@ document.querySelectorAll('.ar-target').forEach(target => {
 
         infoCard.classList.add('visible');
         scanHint.style.display = 'none';
+        closeAdjustPanel();
         if (btnSave) btnSave.textContent = '💾 Simpan Ukuran';
     });
 
     target.addEventListener('targetLost', () => {
         infoCard.classList.remove('visible');
         scanHint.style.display = '';
+        closeAdjustPanel();
         stopAllAudio();
         currentAudioId = null;
         currentAudioEn = null;
@@ -259,6 +300,47 @@ if (btnSave) {
         });
     });
 }
+
+// ===== Penunjuk arah objek 3D (gaya Google Maps / GTA) =====
+// Memproyeksikan posisi objek ke layar setiap frame. Saat objek berada di
+// luar frame kamera, panah menempel di tepi layar & berputar ke arahnya.
+const navArrow  = document.getElementById('arNavArrow');
+const navRotor  = document.getElementById('arNavRotor');
+const navScene  = document.querySelector('a-scene');
+const _navPos   = new THREE.Vector3();
+
+function updateNav() {
+    requestAnimationFrame(updateNav);
+    const cam = navScene.camera;
+    if (!currentModel || !cam) { navArrow.classList.remove('show'); return; }
+
+    // Posisi objek di dunia → koordinat NDC (-1..1) lewat kamera.
+    currentModel.object3D.getWorldPosition(_navPos);
+    _navPos.project(cam);
+
+    const behind = _navPos.z > 1;            // objek di belakang kamera
+    let nx = _navPos.x, ny = _navPos.y;
+    const onScreen = !behind && nx >= -1 && nx <= 1 && ny >= -1 && ny <= 1;
+
+    // Objek terlihat → tak perlu penunjuk.
+    if (onScreen) { navArrow.classList.remove('show'); return; }
+
+    // Objek di luar layar → panah tepi menuntun ke arahnya.
+    if (behind) { nx = -nx; ny = -ny; }
+
+    const W = window.innerWidth, H = window.innerHeight;
+    const cx = W / 2, cy = H / 2;
+    let dx = nx, dy = -ny;                    // NDC y ke atas → layar y ke bawah
+    const margin = 84;                        // jarak aman dari tepi layar
+    const s = Math.min((cx - margin) / (Math.abs(dx) || 1e-6),
+                       (cy - margin) / (Math.abs(dy) || 1e-6));
+    navArrow.classList.add('show');
+    navArrow.style.left = (cx + dx * s) + 'px';
+    navArrow.style.top  = (cy + dy * s) + 'px';
+    // Panah SVG default menghadap atas → putar agar menunjuk ke objek.
+    navRotor.style.transform = 'rotate(' + Math.atan2(dx, -dy) + 'rad)';
+}
+requestAnimationFrame(updateNav);
 </script>
 @endif
 </body>

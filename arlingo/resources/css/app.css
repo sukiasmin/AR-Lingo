@@ -237,11 +237,74 @@ tbody tr:hover { background: #f7faff; }
 .ar-word-id { font-size: 1.8rem; font-weight: 900; }
 .ar-word-en { font-size: 1.2rem; color: rgba(255,255,255,0.8); margin-bottom: 12px; }
 .ar-audio-buttons { display: flex; gap: 8px; justify-content: center; }
+
+/* Tombol toggle panel Ukuran & Posisi */
+.ar-toggle-adjust {
+    margin-top: 12px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    pointer-events: all;
+    transition: background 0.2s;
+}
+.ar-toggle-adjust:hover { background: rgba(255,255,255,0.2); }
+.ar-toggle-adjust .toggle-chevron { transition: transform 0.25s; font-size: 0.8rem; }
+.ar-toggle-adjust.open .toggle-chevron { transform: rotate(180deg); }
+
+/* Panel kontrol yang bisa dibuka-tutup */
+.ar-adjust-panel {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    transition: max-height 0.3s ease, opacity 0.25s ease, margin-top 0.25s ease;
+    pointer-events: all;
+}
+.ar-adjust-panel.open {
+    max-height: 360px;
+    opacity: 1;
+    margin-top: 12px;
+}
+.ar-btn-save {
+    width: 100%;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.ar-control-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.ar-control-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.6);
+}
+
 .ar-scale-control {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 10px;
+    width: 100%;
     pointer-events: all;
 }
 .ar-scale-control input[type=range] {
@@ -261,41 +324,38 @@ tbody tr:hover { background: #f7faff; }
     display: flex;
     align-items: center;
     justify-content: center;
-    pointer-events: all;
-}
-.ar-position-control {
-    margin-top: 10px;
-    display: flex;
-    justify-content: center;
+    flex-shrink: 0;
     pointer-events: all;
 }
 .ar-dpad {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: 6px;
 }
 .dpad-row {
     display: flex;
-    gap: 2px;
+    gap: 6px;
 }
 .dpad-btn {
     background: rgba(255,255,255,0.15);
     color: #fff;
     border: 1px solid rgba(255,255,255,0.3);
     border-radius: 10px;
-    width: 64px;
-    height: 64px;
-    font-size: 1.5rem;
+    width: 46px;
+    height: 46px;
+    font-size: 1.1rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     pointer-events: all;
+    transition: background 0.15s;
 }
+.dpad-btn:hover { background: rgba(255,255,255,0.28); }
 .dpad-reset {
     background: rgba(255,255,255,0.25);
-    font-size: 1.1rem;
+    font-size: 0.9rem;
 }
 .ar-back-btn {
     position: fixed;
@@ -320,6 +380,52 @@ tbody tr:hover { background: #f7faff; }
     z-index: 998;
 }
 .ar-scan-hint .hint-icon { font-size: 3rem; margin-bottom: 8px; }
+
+/* Penunjuk arah objek 3D (gaya Google Maps / GTA) */
+.ar-nav-arrow {
+    position: fixed;
+    left: 0; top: 0;
+    transform: translate(-50%, -50%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    z-index: 1001;
+    pointer-events: none;
+    will-change: left, top;
+}
+.ar-nav-arrow.show { display: flex; }
+.ar-nav-rotor {
+    width: 52px;
+    height: 52px;
+    transition: transform 0.08s linear;
+}
+.ar-nav-icon {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.55));
+    animation: arNavPulse 1s ease-in-out infinite;
+}
+.ar-nav-icon svg { width: 100%; height: 100%; display: block; }
+.ar-nav-icon polygon {
+    fill: var(--secondary);
+    stroke: #fff;
+    stroke-width: 7;
+    stroke-linejoin: round;
+}
+@keyframes arNavPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.12); }
+}
+.ar-nav-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(0,0,0,0.6);
+    padding: 2px 9px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
 
 /* Petunjuk */
 .petunjuk-list { list-style: none; counter-reset: step; }
