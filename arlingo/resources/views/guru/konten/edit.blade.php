@@ -47,10 +47,11 @@
             </div>
             <div class="form-group">
                 <label>Gambar Marker <small style="color:var(--text-light)">(kosongkan jika tidak diganti)</small></label>
-                <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:6px;">
-                    File saat ini: <code>{{ basename($vocabulary->marker_path) }}</code>
-                </p>
-                <input type="file" name="marker" class="form-control" accept=".png,.jpg,.jpeg">
+                <div style="margin-bottom:8px;">
+                    <img id="markerPreview" src="{{ asset('storage/' . $vocabulary->marker_path) }}"
+                         alt="Marker saat ini" style="max-width:140px;border-radius:8px;border:1px solid var(--border);">
+                </div>
+                <input type="file" name="marker" id="markerInput" class="form-control" accept=".png,.jpg,.jpeg">
                 @error('marker') <div class="form-error">{{ $message }}</div> @enderror
             </div>
             <div class="form-group">
@@ -82,5 +83,18 @@
         </form>
     </div>
 </div>
+
+<script>
+// Ganti preview ke gambar baru saat file dipilih; kembali ke marker lama bila dibatalkan.
+const markerInput = document.getElementById('markerInput');
+const markerPreview = document.getElementById('markerPreview');
+if (markerInput && markerPreview) {
+    const originalSrc = markerPreview.src;
+    markerInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        markerPreview.src = file ? URL.createObjectURL(file) : originalSrc;
+    });
+}
+</script>
 </body>
 </html>

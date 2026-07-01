@@ -38,6 +38,7 @@
                 <thead>
                     <tr>
                         <th>No</th>
+                        <th>Marker</th>
                         <th>Nama (ID)</th>
                         <th>Name (EN)</th>
                         <th>Kategori</th>
@@ -48,6 +49,10 @@
                 @forelse($vocabularies as $i => $vocab)
                     <tr>
                         <td>{{ $vocabularies->firstItem() + $i }}</td>
+                        <td>
+                            <img src="{{ asset('storage/' . $vocab->marker_path) }}" alt="marker"
+                                 style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">
+                        </td>
                         <td>{{ $vocab->nama_id }}</td>
                         <td>{{ $vocab->nama_en }}</td>
                         <td><span class="badge badge-info">{{ $vocab->category->nama_kategori }}</span></td>
@@ -63,7 +68,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align:center;color:var(--text-light);padding:32px;">
+                        <td colspan="6" style="text-align:center;color:var(--text-light);padding:32px;">
                             Belum ada kosakata. <a href="{{ route('guru.konten.tambah') }}" style="color:var(--primary)">Tambah sekarang</a>.
                         </td>
                     </tr>

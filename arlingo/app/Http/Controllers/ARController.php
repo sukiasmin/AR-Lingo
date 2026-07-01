@@ -37,6 +37,8 @@ class ARController extends Controller
 
         $request->validate([
             'scale' => 'required|numeric|min:0.01|max:2',
+            'pos_x' => 'nullable|numeric|min:-2|max:2',
+            'pos_y' => 'nullable|numeric|min:-2|max:2',
         ]);
 
         $vocab = Vocabulary::findOrFail($id);
@@ -48,6 +50,8 @@ class ARController extends Controller
 
         $vocab->update([
             'default_scale' => $request->scale,
+            'default_pos_x' => $request->input('pos_x', 0),
+            'default_pos_y' => $request->input('pos_y', 0),
         ]);
 
         return response()->json(['success' => true]);

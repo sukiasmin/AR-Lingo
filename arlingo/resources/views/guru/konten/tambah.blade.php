@@ -50,7 +50,8 @@
             </div>
             <div class="form-group">
                 <label>Gambar Marker * <small style="color:var(--text-light)">(PNG/JPG, maks 5MB)</small></label>
-                <input type="file" name="marker" class="form-control" accept=".png,.jpg,.jpeg" required>
+                <input type="file" name="marker" id="markerInput" class="form-control" accept=".png,.jpg,.jpeg" required>
+                <img id="markerPreview" alt="Preview marker" style="display:none;max-width:140px;margin-top:8px;border-radius:8px;border:1px solid var(--border);">
                 @error('marker') <div class="form-error">{{ $message }}</div> @enderror
             </div>
             <div class="form-group">
@@ -77,5 +78,15 @@
         </form>
     </div>
 </div>
+
+<script>
+// Preview gambar marker sebelum di-upload.
+document.getElementById('markerInput').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    const img  = document.getElementById('markerPreview');
+    if (file) { img.src = URL.createObjectURL(file); img.style.display = 'block'; }
+    else { img.style.display = 'none'; }
+});
+</script>
 </body>
 </html>

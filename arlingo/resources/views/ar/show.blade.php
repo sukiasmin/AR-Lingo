@@ -168,7 +168,7 @@
 
         <div class="ar-adjust-panel" id="adjustPanel">
             @if($isGuru ?? false)
-            <button class="btn btn-sm ar-btn-save" id="btnSavePosition">💾 Simpan Ukuran</button>
+            <button class="btn btn-sm ar-btn-save" id="btnSavePosition">💾 Simpan Ukuran & Posisi</button>
             @endif
 
             <div class="ar-control-group">
@@ -341,8 +341,12 @@ document.querySelectorAll('.ar-target').forEach(target => {
         currentModel   = target.querySelector('a-gltf-model');
         currentDbId    = target.dataset.dbId;
 
-        // Posisi selalu mulai dari tengah marker (konsisten dari semua sudut kamera)
-        modelPos = { x: 0, y: 0, z: 0 };
+        // Posisi awal dari nilai tersimpan per kosakata (default 0 = tengah marker).
+        modelPos = {
+            x: parseFloat(target.dataset.defaultPosX) || 0,
+            y: parseFloat(target.dataset.defaultPosY) || 0,
+            z: 0,
+        };
         applyPosition();
 
         // Slider = pengali di atas ukuran hasil normalisasi. Nilai tersimpan
@@ -357,7 +361,7 @@ document.querySelectorAll('.ar-target').forEach(target => {
         infoCard.classList.add('visible');
         scanHint.style.display = 'none';
         closeAdjustPanel();
-        if (btnSave) btnSave.textContent = '💾 Simpan Ukuran';
+        if (btnSave) btnSave.textContent = '💾 Simpan Ukuran & Posisi';
     });
 
     target.addEventListener('targetLost', () => {
@@ -390,7 +394,7 @@ if (btnSave) {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
             },
-            body: JSON.stringify({ scale }),
+            body: JSON.stringify({ scale, pos_x: modelPos.x, pos_y: modelPos.y }),
         })
         .then(r => r.json())
         .then(data => {
@@ -399,7 +403,7 @@ if (btnSave) {
         .catch(() => { btnSave.textContent = '✗ Gagal'; })
         .finally(() => {
             btnSave.disabled = false;
-            setTimeout(() => { btnSave.textContent = '💾 Simpan Ukuran'; }, 2500);
+            setTimeout(() => { btnSave.textContent = '💾 Simpan Ukuran & Posisi'; }, 2500);
         });
     });
 }
