@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->alias([
             'auth.guru'     => \App\Http\Middleware\AuthGuru::class,
+            'auth.admin'    => \App\Http\Middleware\AuthAdmin::class,
             'kelas.session' => \App\Http\Middleware\KelasSession::class,
         ]);
     })

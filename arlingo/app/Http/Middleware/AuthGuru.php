@@ -15,7 +15,7 @@ class AuthGuru
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!session('guru_id')) {
+        if (!session('guru_id') || session('role') !== 'guru') {
             return redirect()->route('guru.login')->with('error', 'Silakan login terlebih dahulu.');
         }
         return $next($request);

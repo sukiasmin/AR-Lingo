@@ -31,6 +31,10 @@
                     <input type="password" id="password" name="password" class="form-control"
                            placeholder="Masukkan password" required>
                     @error('password') <div class="form-error">{{ $message }}</div> @enderror
+                    <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer;color:rgba(255,255,255,0.6);font-size:0.85rem;user-select:none;">
+                        <input type="checkbox" id="showPassword" style="cursor:pointer;">
+                        Tampilkan password
+                    </label>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Masuk</button>
             </form>
@@ -40,5 +44,10 @@
         </p>
     </div>
 </div>
+<script>
+    document.getElementById('showPassword').addEventListener('change', function() {
+        document.getElementById('password').type = this.checked ? 'text' : 'password';
+    });
+</script>
 </body>
 </html>

@@ -12,7 +12,9 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (session('guru_id')) {
-            return redirect()->route('guru.home');
+            return session('role') === 'admin'
+                ? redirect()->route('admin.home')
+                : redirect()->route('guru.home');
         }
         return view('guru.login');
     }
@@ -25,20 +27,24 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::where('username', $request->username)->where('role', 'guru')->first();
+        $user = User::where('username', $request->username)->whereIn('role', ['guru', 'admin'])->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return back()->with('error', 'Username atau password salah.')->withInput();
         }
 
-        session(['guru_id' => $user->id, 'guru_name' => $user->name]);
+        session(['guru_id' => $user->id, 'guru_name' => $user->name, 'role' => $user->role]);
+
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.home');
+        }
         return redirect()->route('guru.home');
     }
 
     // GUNA: Menghapus session guru dan kembali ke landing page.
     public function logout(Request $request)
     {
-        $request->session()->forget(['guru_id', 'guru_name']);
+        $request->session()->forget(['guru_id', 'guru_name', 'role']);
         return redirect()->route('landing');
     }
 }

@@ -49,7 +49,7 @@
             <button class="btn btn-secondary btn-sm" id="btnPlayId">🔊 Indonesia</button>
             <button class="btn btn-primary btn-sm" id="btnPlayEn">🔊 English</button>
         </div>
-        @if($isGuru ?? false)
+        @if($canSave ?? false)
         <button class="btn btn-sm" id="btnSavePosition" style="width:100%;margin-top:6px;background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);">
             💾 Simpan Ukuran
         </button>

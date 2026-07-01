@@ -15,17 +15,19 @@ class ARController extends Controller
             ->with(['vocabularies.category', 'mindTarget'])
             ->firstOrFail();
 
+        $isAdmin = session('role') === 'admin';
         $isGuru  = session('guru_id') && $kelas->user_id == session('guru_id');
         $isMurid = session('kelas_id') && $kelas->id == session('kelas_id');
 
-        if (!$isGuru && !$isMurid) {
+        if (!$isAdmin && !$isGuru && !$isMurid) {
             return redirect()->route('landing')->with('error', 'Akses ditolak. Silakan login atau gabung ke kelas terlebih dahulu.');
         }
 
         $vocabularies = $kelas->vocabularies()->orderBy('target_index')->get();
         $mindTarget   = $kelas->mindTarget;
+        $canSave      = $isAdmin || $isGuru;
 
-        return view('ar.show', compact('kelas', 'vocabularies', 'mindTarget', 'isGuru'));
+        return view('ar.show', compact('kelas', 'vocabularies', 'mindTarget', 'canSave'));
     }
 
     // GUNA: Menyimpan default scale objek AR untuk satu kosakata.
@@ -40,10 +42,13 @@ class ARController extends Controller
         ]);
 
         $vocab = Vocabulary::findOrFail($id);
-        $kelas = Classes::where('user_id', session('guru_id'))->firstOrFail();
 
-        if ($vocab->class_id !== $kelas->id) {
-            return response()->json(['error' => 'Forbidden'], 403);
+        // Admin bisa simpan scale untuk vocab kelas manapun
+        if (session('role') !== 'admin') {
+            $kelas = Classes::where('user_id', session('guru_id'))->firstOrFail();
+            if ($vocab->class_id !== $kelas->id) {
+                return response()->json(['error' => 'Forbidden'], 403);
+            }
         }
 
         $vocab->update([

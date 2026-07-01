@@ -22,4 +22,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Classes::class);
     }
+
+    public function kelas()
+    {
+        return $this->hasOne(Classes::class);
+    }
 }

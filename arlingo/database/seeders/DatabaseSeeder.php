@@ -13,6 +13,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        User::create([
+            'name'     => 'Administrator',
+            'username' => 'admin',
+            'password' => Hash::make('admin123'),
+            'role'     => 'admin',
+        ]);
+
         $guru = User::create([
             'name'     => 'Guru Demo',
             'username' => 'guru',
