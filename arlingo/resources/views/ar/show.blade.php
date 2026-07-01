@@ -8,6 +8,104 @@
     <title>Mode AR — AR Lingo</title>
     <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+    <script>
+    /* =====================================================================
+       NORMALISASI UKURAN MODEL 3D OTOMATIS
+       ---------------------------------------------------------------------
+       Setiap file 3D (GLB/GLTF) dibuat pada skala yang berbeda-beda, jadi
+       kalau dipasang skala tetap (mis. 0.1) hasilnya ada yang mungil ada
+       yang raksasa. Fungsi ini mengukur ukuran asli tiap model lalu
+       menskalakannya otomatis ke ukuran standar — tanpa mengubah file model.
+
+       CATATAN SATUAN: di MindAR image-tracking, 1 unit ≈ lebar marker yang
+       dicetak (bukan 1 meter dunia nyata). Jadi TARGET_SIZE 0.5 berarti
+       "sisi terpanjang model = setengah lebar marker". Ubah sesuai selera.
+       ===================================================================== */
+
+    // Ukuran standar: sisi terpanjang model akan dijadikan sebesar ini.
+    const TARGET_SIZE = 0.5;
+
+    /**
+     * measureBoxLocal — mengukur bounding box model di frame <a-gltf-model>,
+     * disusun HANYA dari transform lokal tiap node (posisi/rotasi/skala),
+     * tanpa menyentuh matrixWorld / matriks induk marker sama sekali.
+     *
+     * Kenapa begitu? Saat marker BELUM terlacak, MindAR bisa membuat matriks
+     * induk menjadi tak-valid. Kalau matriks itu dibalik (invert), hasilnya
+     * NaN → skala model jadi NaN → model tidak dirender (tak terlihat).
+     * Dengan hanya memakai transform lokal, hasilnya selalu valid & konsisten.
+     */
+    function measureBoxLocal(mesh) {
+        const box = new THREE.Box3();
+        const tmp = new THREE.Box3();
+        function recurse(node, parentMatrix) {
+            node.updateMatrix(); // segarkan matriks lokal dari pos/rot/skala
+            const world = new THREE.Matrix4().multiplyMatrices(parentMatrix, node.matrix);
+            if (node.geometry) {
+                if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+                tmp.copy(node.geometry.boundingBox).applyMatrix4(world);
+                box.union(tmp);
+            }
+            for (const child of node.children) recurse(child, world);
+        }
+        recurse(mesh, new THREE.Matrix4());
+        return box;
+    }
+
+    /**
+     * normalizeModel — menyamakan ukuran & posisi model apa pun (kecil,
+     * besar, pivot aneh, hasil Blender/Sketchfab, GLB maupun GLTF).
+     * @param {THREE.Object3D} mesh objek hasil getObject3D('mesh')
+     */
+    function normalizeModel(mesh) {
+        // 1) Ukur bounding box di ruang lokal induk (deterministik).
+        const box = measureBoxLocal(mesh);
+        if (box.isEmpty()) return; // model kosong / gagal muat → lewati
+
+        // 2) Ambil dimensi & pusat kotak (masih ukuran asli model).
+        const size = new THREE.Vector3(); box.getSize(size);
+        const center = new THREE.Vector3(); box.getCenter(center);
+
+        // 3) Faktor skala dari SISI TERPANJANG supaya tak ada sumbu yang
+        //    kebesaran. Jika ukuran tak valid (0/NaN), batalkan agar model
+        //    tetap tampil apa adanya, bukan malah jadi tak terlihat.
+        const largest = Math.max(size.x, size.y, size.z);
+        if (!isFinite(largest) || largest <= 0) return;
+        const k = TARGET_SIZE / largest;
+
+        // 4) Terapkan skala seragam. Karena skala di sekitar titik asal induk,
+        //    posisi model ikut dikalikan k (mempertahankan rotasi asli model,
+        //    jadi model hasil Sketchfab/Blender tidak terbalik).
+        mesh.scale.multiplyScalar(k);
+        mesh.position.multiplyScalar(k);
+
+        // 5) Geser (dalam ukuran yang sudah diskalakan): pusat X & Z ke tengah
+        //    marker, dasar model (min.y) ke permukaan marker (y = 0) agar tidak
+        //    tenggelam/melayang. Ini juga mengoreksi pivot yang tidak di tengah.
+        mesh.position.x -= center.x * k;
+        mesh.position.z -= center.z * k;
+        mesh.position.y -= box.min.y * k;
+
+        // 6) Matikan frustum culling agar model yang matriksnya baru diubah
+        //    tidak keliru dianggap di luar pandangan lalu tidak dirender
+        //    (objek "hilang" padahal marker terdeteksi).
+        mesh.traverse((n) => { n.frustumCulled = false; });
+        mesh.updateMatrixWorld(true);
+    }
+
+    // Komponen A-Frame: pasang atribut "normalize-model" pada <a-gltf-model>,
+    // lalu normalisasi dijalankan sekali saat model selesai dimuat.
+    AFRAME.registerComponent('normalize-model', {
+        init: function () {
+            this.el.addEventListener('model-loaded', () => {
+                const mesh = this.el.getObject3D('mesh');
+                if (mesh) normalizeModel(mesh);
+            });
+        }
+    });
+    </script>
+
     @vite('resources/css/app.css')
 </head>
 <body class="ar-page">
@@ -15,7 +113,6 @@
 @php
     function arAssetUrl(?string $path): string {
         if (!$path) return '';
-        if (str_starts_with($path, 'assets/')) return asset($path);
         return asset('storage/' . $path);
     }
     $mindPath = $mindTarget && $mindTarget->mind_path
@@ -133,9 +230,10 @@
               class="ar-target">
         <a-gltf-model
             src="#model-{{ $vocab->target_index }}"
+            normalize-model
             position="0 0 0"
             rotation="0 0 0"
-            scale="0.1 0.1 0.1"
+            scale="1 1 1"
             animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear">
         </a-gltf-model>
     </a-entity>
@@ -173,7 +271,9 @@ let currentDbId    = null;
 let modelPos = { x: 0, y: 0, z: 0 };
 const POS_STEP = 0.05;
 
-const SCALE_STEPS = [0.04, 0.06, 0.08, 0.1, 0.14, 0.18, 0.24, 0.32, 0.42, 0.55];
+// Slider ukuran kini berupa PENGALI di atas ukuran hasil normalisasi
+// (1.0 = ukuran standar). Bukan lagi nilai skala tetap seperti 0.1.
+const SCALE_STEPS = [0.4, 0.5, 0.65, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0];
 
 function findClosestStepIndex(scale) {
     return SCALE_STEPS.reduce((best, s, i) =>
@@ -245,9 +345,12 @@ document.querySelectorAll('.ar-target').forEach(target => {
         modelPos = { x: 0, y: 0, z: 0 };
         applyPosition();
 
-        // Scale pakai nilai tersimpan per kosakata
-        const defaultScale = parseFloat(target.dataset.defaultScale) || 0.14;
-        const stepIndex = findClosestStepIndex(defaultScale);
+        // Slider = pengali di atas ukuran hasil normalisasi. Nilai tersimpan
+        // lama (mis. 0.14 dari skema absolut) di luar rentang pengali → 1.0×.
+        const savedMult   = parseFloat(target.dataset.defaultScale);
+        const defaultMult = (savedMult >= SCALE_STEPS[0] && savedMult <= SCALE_STEPS[SCALE_STEPS.length - 1])
+            ? savedMult : 1.0;
+        const stepIndex = findClosestStepIndex(defaultMult);
         scaleSlider.value = stepIndex + 1;
         applyScale(stepIndex);
 

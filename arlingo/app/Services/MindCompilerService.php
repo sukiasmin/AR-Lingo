@@ -21,10 +21,8 @@ class MindCompilerService
             return;
         }
 
-        // Tentukan path fisik marker — assets/ dari public/, sisanya dari storage
-        $resolvePath = fn($markerPath) => str_starts_with($markerPath, 'assets/')
-            ? public_path($markerPath)
-            : Storage::disk('public')->path($markerPath);
+        // Tentukan path fisik marker dari storage publik.
+        $resolvePath = fn($markerPath) => Storage::disk('public')->path($markerPath);
 
         // Filter ke vocab yang file marker-nya ada, pertahankan urutan
         $validVocabs = $vocabularies->filter(fn($v) => file_exists($resolvePath($v->marker_path)))->values();
