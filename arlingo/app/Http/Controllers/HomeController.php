@@ -7,7 +7,7 @@ use App\Models\User;
 
 class HomeController extends Controller
 {
-    // GUNA: Menampilkan homepage guru. Ikuti docs/design/05-homepage-guru.png
+    // homepage guru
     public function guru()
     {
         $user = User::find(session('guru_id'));
@@ -15,10 +15,10 @@ class HomeController extends Controller
         return view('guru.home', compact('user', 'kelas'));
     }
 
-    // GUNA: Menampilkan homepage murid. Ikuti docs/design/04-homepage-murid.png
+    // homepage murid — tanpa login/enroll, tampilkan kelas yang tersedia
     public function murid()
     {
-        $kelas = Classes::find(session('kelas_id'));
-        return view('murid.home', compact('kelas'));
+        $kelasList = Classes::with('mindTarget')->orderBy('nama_kelas')->get();
+        return view('murid.home', compact('kelasList'));
     }
 }

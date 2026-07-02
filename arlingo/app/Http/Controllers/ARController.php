@@ -8,19 +8,15 @@ use Illuminate\Http\Request;
 
 class ARController extends Controller
 {
-    // GUNA: Menyajikan halaman Mode AR untuk murid: load .mind kelas + daftar kosakata.
+    // tampilkan halaman AR
     public function show($kode_kelas)
     {
         $kelas = Classes::where('kode_kelas', strtoupper($kode_kelas))
             ->with(['vocabularies.category', 'mindTarget'])
             ->firstOrFail();
 
-        $isGuru  = session('guru_id') && $kelas->user_id == session('guru_id');
-        $isMurid = session('kelas_id') && $kelas->id == session('kelas_id');
-
-        if (!$isGuru && !$isMurid) {
-            return redirect()->route('landing')->with('error', 'Akses ditolak. Silakan login atau gabung ke kelas terlebih dahulu.');
-        }
+        // AR publik: murid boleh melihat tanpa login. Kontrol edit khusus guru.
+        $isGuru = session('guru_id') && $kelas->user_id == session('guru_id');
 
         $vocabularies = $kelas->vocabularies()->orderBy('target_index')->get();
         $mindTarget   = $kelas->mindTarget;
@@ -28,7 +24,7 @@ class ARController extends Controller
         return view('ar.show', compact('kelas', 'vocabularies', 'mindTarget', 'isGuru'));
     }
 
-    // GUNA: Menyimpan default scale objek AR untuk satu kosakata.
+    // simpan ukuran & posisi objek
     public function savePosition(Request $request, $id)
     {
         if (!session('guru_id')) {

@@ -1,4 +1,3 @@
-{{-- TODO: samakan dengan docs/design/10-mode-ar.png --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,37 +9,17 @@
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
     <script>
-    /* =====================================================================
-       NORMALISASI UKURAN MODEL 3D OTOMATIS
-       ---------------------------------------------------------------------
-       Setiap file 3D (GLB/GLTF) dibuat pada skala yang berbeda-beda, jadi
-       kalau dipasang skala tetap (mis. 0.1) hasilnya ada yang mungil ada
-       yang raksasa. Fungsi ini mengukur ukuran asli tiap model lalu
-       menskalakannya otomatis ke ukuran standar — tanpa mengubah file model.
+    // === normalisasi ukuran model 3D otomatis ===
+    // samakan ukuran tiap model ke ukuran standar
 
-       CATATAN SATUAN: di MindAR image-tracking, 1 unit ≈ lebar marker yang
-       dicetak (bukan 1 meter dunia nyata). Jadi TARGET_SIZE 0.5 berarti
-       "sisi terpanjang model = setengah lebar marker". Ubah sesuai selera.
-       ===================================================================== */
+    const TARGET_SIZE = 0.5; // sisi terpanjang model = 0.5 lebar marker
 
-    // Ukuran standar: sisi terpanjang model akan dijadikan sebesar ini.
-    const TARGET_SIZE = 0.5;
-
-    /**
-     * measureBoxLocal — mengukur bounding box model di frame <a-gltf-model>,
-     * disusun HANYA dari transform lokal tiap node (posisi/rotasi/skala),
-     * tanpa menyentuh matrixWorld / matriks induk marker sama sekali.
-     *
-     * Kenapa begitu? Saat marker BELUM terlacak, MindAR bisa membuat matriks
-     * induk menjadi tak-valid. Kalau matriks itu dibalik (invert), hasilnya
-     * NaN → skala model jadi NaN → model tidak dirender (tak terlihat).
-     * Dengan hanya memakai transform lokal, hasilnya selalu valid & konsisten.
-     */
+    // ukur bounding box model dari transform lokal (biar hasilnya stabil)
     function measureBoxLocal(mesh) {
         const box = new THREE.Box3();
         const tmp = new THREE.Box3();
         function recurse(node, parentMatrix) {
-            node.updateMatrix(); // segarkan matriks lokal dari pos/rot/skala
+            node.updateMatrix();
             const world = new THREE.Matrix4().multiplyMatrices(parentMatrix, node.matrix);
             if (node.geometry) {
                 if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
@@ -53,49 +32,34 @@
         return box;
     }
 
-    /**
-     * normalizeModel — menyamakan ukuran & posisi model apa pun (kecil,
-     * besar, pivot aneh, hasil Blender/Sketchfab, GLB maupun GLTF).
-     * @param {THREE.Object3D} mesh objek hasil getObject3D('mesh')
-     */
+    // samakan ukuran & posisi model ke standar
     function normalizeModel(mesh) {
-        // 1) Ukur bounding box di ruang lokal induk (deterministik).
+        // ukur kotak model
         const box = measureBoxLocal(mesh);
-        if (box.isEmpty()) return; // model kosong / gagal muat → lewati
+        if (box.isEmpty()) return;
 
-        // 2) Ambil dimensi & pusat kotak (masih ukuran asli model).
         const size = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
 
-        // 3) Faktor skala dari SISI TERPANJANG supaya tak ada sumbu yang
-        //    kebesaran. Jika ukuran tak valid (0/NaN), batalkan agar model
-        //    tetap tampil apa adanya, bukan malah jadi tak terlihat.
+        // skala dari sisi terpanjang
         const largest = Math.max(size.x, size.y, size.z);
         if (!isFinite(largest) || largest <= 0) return;
         const k = TARGET_SIZE / largest;
 
-        // 4) Terapkan skala seragam. Karena skala di sekitar titik asal induk,
-        //    posisi model ikut dikalikan k (mempertahankan rotasi asli model,
-        //    jadi model hasil Sketchfab/Blender tidak terbalik).
         mesh.scale.multiplyScalar(k);
         mesh.position.multiplyScalar(k);
 
-        // 5) Geser (dalam ukuran yang sudah diskalakan): pusat X & Z ke tengah
-        //    marker, dasar model (min.y) ke permukaan marker (y = 0) agar tidak
-        //    tenggelam/melayang. Ini juga mengoreksi pivot yang tidak di tengah.
+        // tengahkan X/Z, tempelkan dasar ke marker
         mesh.position.x -= center.x * k;
         mesh.position.z -= center.z * k;
         mesh.position.y -= box.min.y * k;
 
-        // 6) Matikan frustum culling agar model yang matriksnya baru diubah
-        //    tidak keliru dianggap di luar pandangan lalu tidak dirender
-        //    (objek "hilang" padahal marker terdeteksi).
+        // biar model gak hilang dari render
         mesh.traverse((n) => { n.frustumCulled = false; });
         mesh.updateMatrixWorld(true);
     }
 
-    // Komponen A-Frame: pasang atribut "normalize-model" pada <a-gltf-model>,
-    // lalu normalisasi dijalankan sekali saat model selesai dimuat.
+    // jalankan normalisasi saat model selesai dimuat
     AFRAME.registerComponent('normalize-model', {
         init: function () {
             this.el.addEventListener('model-loaded', () => {
@@ -138,8 +102,7 @@
     <p>Arahkan kamera ke marker</p>
 </div>
 
-{{-- Penunjuk arah objek 3D (gaya Google Maps / GTA):
-     panah tepi layar menuntun saat objek berada di luar frame kamera. --}}
+{{-- panah penunjuk arah objek --}}
 <div class="ar-nav-arrow" id="arNavArrow">
     <div class="ar-nav-rotor" id="arNavRotor">
         <div class="ar-nav-icon">
@@ -254,7 +217,7 @@ const btnScaleUp   = document.getElementById('btnScaleUp');
 const btnToggleAdjust = document.getElementById('btnToggleAdjust');
 const adjustPanel     = document.getElementById('adjustPanel');
 
-// Buka-tutup panel Ukuran & Posisi agar kartu tetap ringkas.
+// buka-tutup panel ukuran & posisi
 btnToggleAdjust.addEventListener('click', () => {
     adjustPanel.classList.toggle('open');
     btnToggleAdjust.classList.toggle('open');
@@ -271,8 +234,7 @@ let currentDbId    = null;
 let modelPos = { x: 0, y: 0, z: 0 };
 const POS_STEP = 0.05;
 
-// Slider ukuran kini berupa PENGALI di atas ukuran hasil normalisasi
-// (1.0 = ukuran standar). Bukan lagi nilai skala tetap seperti 0.1.
+// pengali ukuran (1.0 = ukuran standar)
 const SCALE_STEPS = [0.4, 0.5, 0.65, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0];
 
 function findClosestStepIndex(scale) {
@@ -341,7 +303,7 @@ document.querySelectorAll('.ar-target').forEach(target => {
         currentModel   = target.querySelector('a-gltf-model');
         currentDbId    = target.dataset.dbId;
 
-        // Posisi awal dari nilai tersimpan per kosakata (default 0 = tengah marker).
+        // posisi awal dari nilai tersimpan
         modelPos = {
             x: parseFloat(target.dataset.defaultPosX) || 0,
             y: parseFloat(target.dataset.defaultPosY) || 0,
@@ -349,8 +311,7 @@ document.querySelectorAll('.ar-target').forEach(target => {
         };
         applyPosition();
 
-        // Slider = pengali di atas ukuran hasil normalisasi. Nilai tersimpan
-        // lama (mis. 0.14 dari skema absolut) di luar rentang pengali → 1.0×.
+        // ambil pengali tersimpan (kalau di luar rentang, pakai 1.0)
         const savedMult   = parseFloat(target.dataset.defaultScale);
         const defaultMult = (savedMult >= SCALE_STEPS[0] && savedMult <= SCALE_STEPS[SCALE_STEPS.length - 1])
             ? savedMult : 1.0;
@@ -379,7 +340,7 @@ document.querySelectorAll('.ar-target').forEach(target => {
 btnId.addEventListener('click', () => { stopAllAudio(); if (currentAudioId) currentAudioId.play(); });
 btnEn.addEventListener('click', () => { stopAllAudio(); if (currentAudioEn) currentAudioEn.play(); });
 
-// Simpan posisi & ukuran ke database (hanya guru)
+// simpan ukuran & posisi (guru)
 if (btnSave) {
     btnSave.addEventListener('click', () => {
         if (!currentDbId || !currentModel) return;
@@ -408,9 +369,7 @@ if (btnSave) {
     });
 }
 
-// ===== Penunjuk arah objek 3D (gaya Google Maps / GTA) =====
-// Memproyeksikan posisi objek ke layar setiap frame. Saat objek berada di
-// luar frame kamera, panah menempel di tepi layar & berputar ke arahnya.
+// ===== panah penunjuk arah objek =====
 const navArrow  = document.getElementById('arNavArrow');
 const navRotor  = document.getElementById('arNavRotor');
 const navScene  = document.querySelector('a-scene');
@@ -421,7 +380,7 @@ function updateNav() {
     const cam = navScene.camera;
     if (!currentModel || !cam) { navArrow.classList.remove('show'); return; }
 
-    // Posisi objek di dunia → koordinat NDC (-1..1) lewat kamera.
+    // posisi objek → koordinat layar (NDC)
     currentModel.object3D.getWorldPosition(_navPos);
     _navPos.project(cam);
 
@@ -429,22 +388,21 @@ function updateNav() {
     let nx = _navPos.x, ny = _navPos.y;
     const onScreen = !behind && nx >= -1 && nx <= 1 && ny >= -1 && ny <= 1;
 
-    // Objek terlihat → tak perlu penunjuk.
+    // objek terlihat → sembunyikan panah
     if (onScreen) { navArrow.classList.remove('show'); return; }
 
-    // Objek di luar layar → panah tepi menuntun ke arahnya.
     if (behind) { nx = -nx; ny = -ny; }
 
     const W = window.innerWidth, H = window.innerHeight;
     const cx = W / 2, cy = H / 2;
-    let dx = nx, dy = -ny;                    // NDC y ke atas → layar y ke bawah
-    const margin = 84;                        // jarak aman dari tepi layar
+    let dx = nx, dy = -ny;
+    const margin = 84;                        // jarak aman dari tepi
     const s = Math.min((cx - margin) / (Math.abs(dx) || 1e-6),
                        (cy - margin) / (Math.abs(dy) || 1e-6));
     navArrow.classList.add('show');
     navArrow.style.left = (cx + dx * s) + 'px';
     navArrow.style.top  = (cy + dy * s) + 'px';
-    // Panah SVG default menghadap atas → putar agar menunjuk ke objek.
+    // putar panah supaya menunjuk ke objek
     navRotor.style.transform = 'rotate(' + Math.atan2(dx, -dy) + 'rad)';
 }
 requestAnimationFrame(updateNav);

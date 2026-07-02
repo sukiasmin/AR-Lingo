@@ -5,7 +5,6 @@
   "description": "MindAR offline compiler script for AR Lingo (pure Node.js, no browser needed)",
   "dependencies": {
     "@tensorflow/tfjs": "^4.22.0",
-    "@tensorflow/tfjs-node": "^4.22.0",
     "jpeg-js": "^0.4.4",
     "mind-ar": "^1.2.5",
     "pngjs": "^7.0.0"

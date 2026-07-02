@@ -16,7 +16,7 @@ class KontenController extends Controller
         return Classes::where('user_id', session('guru_id'))->firstOrFail();
     }
 
-    // GUNA: Menampilkan daftar kosakata milik kelas guru dalam tabel + pagination.
+    // daftar kosakata
     public function index()
     {
         $kelas = $this->getKelas();
@@ -24,14 +24,14 @@ class KontenController extends Controller
         return view('guru.konten.index', compact('vocabularies', 'kelas'));
     }
 
-    // GUNA: Menampilkan form tambah kosakata baru. Ikuti docs/design/07-tambah-konten.png
+    // form tambah kosakata
     public function create()
     {
         $categories = Category::all();
         return view('guru.konten.tambah', compact('categories'));
     }
 
-    // GUNA: Memvalidasi & menyimpan kosakata baru, lalu trigger recompile .mind.
+    // simpan kosakata baru
     public function store(Request $request)
     {
         $request->validate([
@@ -67,7 +67,7 @@ class KontenController extends Controller
         return redirect()->route('guru.konten')->with('success', 'Kosakata berhasil ditambahkan. Kompilasi marker sedang diproses...');
     }
 
-    // GUNA: Menampilkan form edit dengan data terisi otomatis. Ikuti docs/design/08-edit-konten.png
+    // form edit kosakata
     public function edit($id)
     {
         $kelas = $this->getKelas();
@@ -76,7 +76,7 @@ class KontenController extends Controller
         return view('guru.konten.edit', compact('vocabulary', 'categories'));
     }
 
-    // GUNA: Memperbarui kosakata. Jika marker diganti, hapus file lama & recompile .mind.
+    // update kosakata
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -126,7 +126,7 @@ class KontenController extends Controller
         return redirect()->route('guru.konten')->with('success', 'Kosakata berhasil diperbarui.');
     }
 
-    // GUNA: Menghapus kosakata + file fisik, lalu recompile .mind.
+    // hapus kosakata
     public function destroy($id)
     {
         $kelas = $this->getKelas();

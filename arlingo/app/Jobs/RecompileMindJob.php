@@ -13,7 +13,7 @@ class RecompileMindJob implements ShouldQueue
 
     public function __construct(public Classes $kelas) {}
 
-    // GUNA: Menjalankan recompile .mind di background queue agar guru tidak menunggu.
+    // jalankan recompile .mind di background
     public function handle(MindCompilerService $compiler): void
     {
         $compiler->recompile($this->kelas);

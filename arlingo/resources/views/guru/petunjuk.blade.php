@@ -1,4 +1,3 @@
-{{-- TODO: samakan dengan docs/design/09-petunjuk.png --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>

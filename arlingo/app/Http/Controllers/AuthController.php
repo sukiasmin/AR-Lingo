@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // GUNA: Menampilkan form login guru (username + password). Ikuti docs/design/03-login-guru.png
+    // tampilkan form login guru
     public function showLogin()
     {
         if (session('guru_id')) {
@@ -17,7 +17,7 @@ class AuthController extends Controller
         return view('guru.login');
     }
 
-    // GUNA: Memvalidasi kredensial guru, membuat session, redirect ke /guru/home.
+    // proses login guru
     public function login(Request $request)
     {
         $request->validate([
@@ -35,7 +35,7 @@ class AuthController extends Controller
         return redirect()->route('guru.home');
     }
 
-    // GUNA: Menghapus session guru dan kembali ke landing page.
+    // logout guru
     public function logout(Request $request)
     {
         $request->session()->forget(['guru_id', 'guru_name']);

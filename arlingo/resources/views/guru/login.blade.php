@@ -1,4 +1,3 @@
-{{-- TODO: samakan dengan docs/design/03-login-guru.png --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>

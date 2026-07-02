@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class MindCompilerService
 {
-    // GUNA: Mengompilasi ulang seluruh image marker milik satu kelas menjadi satu file .mind multi-target.
+    // recompile semua marker kelas jadi satu file .mind
     public function recompile(Classes $kelas): void
     {
         $vocabularies = $kelas->vocabularies()->orderBy('id')->get();
@@ -21,10 +21,9 @@ class MindCompilerService
             return;
         }
 
-        // Tentukan path fisik marker dari storage publik.
         $resolvePath = fn($markerPath) => Storage::disk('public')->path($markerPath);
 
-        // Filter ke vocab yang file marker-nya ada, pertahankan urutan
+        // ambil hanya marker yang filenya ada
         $validVocabs = $vocabularies->filter(fn($v) => file_exists($resolvePath($v->marker_path)))->values();
 
         if ($validVocabs->isEmpty()) {
@@ -50,7 +49,7 @@ class MindCompilerService
 
         $output = json_decode(trim($result->output()), true);
         $totalTargets = $output['total_targets'] ?? $validVocabs->count();
-        // order[targetIndex] = imageIndex — petakan posisi gambar ke target_index
+        // set target_index tiap vocab dari urutan hasil kompilasi
         $order = $output['order'] ?? $validVocabs->keys()->toArray();
 
         foreach ($order as $targetIndex => $imageIndex) {

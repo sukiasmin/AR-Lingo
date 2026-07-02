@@ -1,4 +1,3 @@
-{{-- TODO: samakan dengan docs/design/01-landing-page.png --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -18,10 +17,10 @@
             <div class="landing-card-title">Guru</div>
             <div class="landing-card-desc">Kelola konten & kelas</div>
         </a>
-        <a href="{{ route('murid.gabung') }}" class="landing-card">
+        <a href="{{ route('murid.home') }}" class="landing-card">
             <div class="landing-card-icon">🎒</div>
             <div class="landing-card-title">Murid</div>
-            <div class="landing-card-desc">Masuk dengan kode kelas</div>
+            <div class="landing-card-desc">Mulai belajar</div>
         </a>
     </div>
 </div>

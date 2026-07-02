@@ -1,4 +1,3 @@
-{{-- TODO: samakan dengan docs/design/05-homepage-guru.png --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>

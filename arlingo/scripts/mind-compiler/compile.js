@@ -1,8 +1,5 @@
-// GUNA: Membaca daftar path image marker dari argumen, mengompilasinya menjadi
-//       satu file .mind multi-target memakai mind-ar OfflineCompiler (Node.js native,
-//       tanpa browser/Puppeteer), lalu menulis hasil ke path output.
-// Input  : --images="path1,path2,..." --out="storage/app/public/mind/{kode}.mind"
-// Output : JSON { total_targets, order: [...] } ke stdout
+// kompilasi banyak gambar marker jadi satu file .mind (tanpa browser)
+// pakai: node compile.js --images="a.png,b.png" --out="hasil.mind"
 
 import * as tf from '@tensorflow/tfjs';
 import fs from 'fs';
@@ -13,28 +10,27 @@ import jpegJs from 'jpeg-js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Gunakan CPU backend agar tidak butuh browser/WebGL
+// pakai backend CPU (tanpa WebGL)
 await tf.setBackend('cpu');
 await tf.ready();
 
-// Daftarkan CPU kernels mind-ar (agar bisa jalan tanpa WebGL)
+// daftarkan kernel CPU mind-ar
 await import('./node_modules/mind-ar/src/image-target/detector/kernels/cpu/index.js');
 
-// Import CompilerBase setelah backend diset
 const { CompilerBase } = await import('./node_modules/mind-ar/src/image-target/compiler-base.js');
 const { buildTrackingImageList } = await import('./node_modules/mind-ar/src/image-target/image-list.js');
 const { extractTrackingFeatures } = await import('./node_modules/mind-ar/src/image-target/tracker/extract-utils.js');
 
-// NodeCompiler: subclass CompilerBase yang tidak butuh canvas atau browser
+// compiler versi Node (tanpa canvas browser)
 class NodeCompiler extends CompilerBase {
     createProcessCanvas(img) {
-        // img.__rgbaData berisi RGBA Buffer dari pngjs/jpeg-js
+        // data RGBA hasil decode gambar
         const rgba = img.__rgbaData;
         return {
             width: img.width,
             height: img.height,
             getContext: () => ({
-                drawImage: () => {},  // no-op — data sudah di closure
+                drawImage: () => {},  // no-op
                 getImageData: () => ({ data: rgba }),
             }),
         };
@@ -59,7 +55,7 @@ class NodeCompiler extends CompilerBase {
     }
 }
 
-// Decode image file → { width, height, __rgbaData }
+// decode gambar ke RGBA
 function decodeImage(filePath) {
     const ext = path.extname(filePath).toLowerCase();
     const buf = fs.readFileSync(filePath);
@@ -74,7 +70,7 @@ function decodeImage(filePath) {
     throw new Error(`Format tidak didukung: ${ext}`);
 }
 
-// ── Main ────────────────────────────────────────────────────────────────────
+// main
 const args = process.argv.slice(2);
 const getArg = (name) => {
     const a = args.find(a => a.startsWith(`--${name}=`));

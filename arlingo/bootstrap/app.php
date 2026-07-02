@@ -13,8 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
         $middleware->alias([
-            'auth.guru'     => \App\Http\Middleware\AuthGuru::class,
-            'kelas.session' => \App\Http\Middleware\KelasSession::class,
+            'auth.guru' => \App\Http\Middleware\AuthGuru::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

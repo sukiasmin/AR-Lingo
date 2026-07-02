@@ -3,7 +3,6 @@
 use App\Http\Controllers\ARController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\KelasController;
 use App\Http\Controllers\KontenController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PetunjukController;
@@ -27,15 +26,8 @@ Route::middleware('auth.guru')->group(function () {
     Route::get('/guru/petunjuk', [PetunjukController::class, 'index'])->name('guru.petunjuk');
 });
 
-// Murid
-Route::get('/murid/gabung', [KelasController::class, 'showJoin'])->name('murid.gabung');
-Route::post('/murid/gabung', [KelasController::class, 'join'])->name('murid.gabung.post');
-
-Route::post('/murid/keluar', [KelasController::class, 'keluar'])->name('murid.keluar');
-
-Route::middleware('kelas.session')->group(function () {
-    Route::get('/murid/home', [HomeController::class, 'murid'])->name('murid.home');
-});
+// Murid — tanpa login/enroll, langsung ke beranda
+Route::get('/murid/home', [HomeController::class, 'murid'])->name('murid.home');
 
 // AR
 Route::get('/ar/{kode_kelas}', [ARController::class, 'show'])->name('ar.show');
