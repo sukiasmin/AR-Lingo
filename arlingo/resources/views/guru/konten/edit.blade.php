@@ -16,6 +16,10 @@
 <div class="page-container" style="max-width:640px;">
     <h1 class="page-title">Edit Kosakata</h1>
 
+    @if(session('error'))
+        <div class="alert alert-error">{{ session('error') }}</div>
+    @endif
+
     <div class="card">
         <form action="{{ route('guru.konten.update', $vocabulary->id) }}" method="POST" enctype="multipart/form-data">
             @csrf @method('PUT')
@@ -61,15 +65,19 @@
                 <input type="file" name="model" class="form-control" accept=".glb,.gltf">
                 @error('model') <div class="form-error">{{ $message }}</div> @enderror
             </div>
+            <p style="font-size:0.85rem;color:var(--text-light);margin:4px 0 8px;">
+                🔊 Bila nama diubah, audio pelafalan dibuat ulang <strong>otomatis</strong>. Unggah MP3
+                hanya jika ingin mengganti dengan rekaman sendiri.
+            </p>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
                 <div class="form-group">
-                    <label>Audio Indonesia</label>
+                    <label>Audio Indonesia <small style="color:var(--text-light)">(opsional)</small></label>
                     <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:6px;">{{ basename($vocabulary->audio_id_path) }}</p>
                     <input type="file" name="audio_id" class="form-control" accept=".mp3">
                     @error('audio_id') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
                 <div class="form-group">
-                    <label>Audio English</label>
+                    <label>Audio English <small style="color:var(--text-light)">(opsional)</small></label>
                     <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:6px;">{{ basename($vocabulary->audio_en_path) }}</p>
                     <input type="file" name="audio_en" class="form-control" accept=".mp3">
                     @error('audio_en') <div class="form-error">{{ $message }}</div> @enderror

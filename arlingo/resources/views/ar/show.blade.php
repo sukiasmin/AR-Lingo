@@ -9,12 +9,9 @@
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
     <script>
-    // === normalisasi ukuran model 3D otomatis ===
-    // samakan ukuran tiap model ke ukuran standar
+    //Fungsi untuk mengatur ukuran model 3D agar sesuai dengan marker
+    const TARGET_SIZE = 0.5; 
 
-    const TARGET_SIZE = 0.5; // sisi terpanjang model = 0.5 lebar marker
-
-    // ukur bounding box model dari transform lokal (biar hasilnya stabil)
     function measureBoxLocal(mesh) {
         const box = new THREE.Box3();
         const tmp = new THREE.Box3();

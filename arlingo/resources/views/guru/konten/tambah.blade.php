@@ -58,15 +58,19 @@
                 <input type="file" name="model" class="form-control" accept=".glb,.gltf" required>
                 @error('model') <div class="form-error">{{ $message }}</div> @enderror
             </div>
+            <p style="font-size:0.85rem;color:var(--text-light);margin:4px 0 8px;">
+                🔊 Audio pelafalan dibuat <strong>otomatis</strong> dari teks di atas. Kosongkan kolom
+                di bawah untuk memakai suara otomatis, atau unggah MP3 sendiri bila ingin memakai rekaman.
+            </p>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
                 <div class="form-group">
-                    <label>Audio Indonesia * <small style="color:var(--text-light)">(MP3, maks 5MB)</small></label>
-                    <input type="file" name="audio_id" class="form-control" accept=".mp3" required>
+                    <label>Audio Indonesia <small style="color:var(--text-light)">(opsional — MP3, maks 5MB)</small></label>
+                    <input type="file" name="audio_id" class="form-control" accept=".mp3">
                     @error('audio_id') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
                 <div class="form-group">
-                    <label>Audio English * <small style="color:var(--text-light)">(MP3, maks 5MB)</small></label>
-                    <input type="file" name="audio_en" class="form-control" accept=".mp3" required>
+                    <label>Audio English <small style="color:var(--text-light)">(opsional — MP3, maks 5MB)</small></label>
+                    <input type="file" name="audio_en" class="form-control" accept=".mp3">
                     @error('audio_en') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
             </div>

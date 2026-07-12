@@ -6,6 +6,7 @@ use App\Jobs\RecompileMindJob;
 use App\Models\Category;
 use App\Models\Classes;
 use App\Models\Vocabulary;
+use App\Services\AudioTtsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,7 +33,7 @@ class KontenController extends Controller
     }
 
     // simpan kosakata baru
-    public function store(Request $request)
+    public function store(Request $request, AudioTtsService $tts)
     {
         $request->validate([
             'nama_id'      => 'required|string|max:100',
@@ -40,16 +41,31 @@ class KontenController extends Controller
             'category_id'  => 'required|exists:categories,id',
             'marker'       => ['required', 'file', 'max:5120', 'extensions:png,jpg,jpeg'],
             'model'        => ['required', 'file', 'max:20480', 'extensions:glb,gltf'],
-            'audio_id'     => ['required', 'file', 'max:5120', 'extensions:mp3'],
-            'audio_en'     => ['required', 'file', 'max:5120', 'extensions:mp3'],
+            // audio opsional: bila kosong dibuat otomatis dari teks via TTS
+            'audio_id'     => ['nullable', 'file', 'max:5120', 'extensions:mp3'],
+            'audio_en'     => ['nullable', 'file', 'max:5120', 'extensions:mp3'],
         ]);
 
         $kelas = $this->getKelas();
 
         $markerPath  = $request->file('marker')->storeAs('markers',  uniqid() . '.' . $request->file('marker')->getClientOriginalExtension(), 'public');
         $modelPath   = $request->file('model')->storeAs('models',    uniqid() . '.' . $request->file('model')->getClientOriginalExtension(), 'public');
-        $audioIdPath = $request->file('audio_id')->storeAs('audio',  uniqid() . '.' . $request->file('audio_id')->getClientOriginalExtension(), 'public');
-        $audioEnPath = $request->file('audio_en')->storeAs('audio',  uniqid() . '.' . $request->file('audio_en')->getClientOriginalExtension(), 'public');
+
+        // Audio: pakai unggahan bila ada; jika tidak, bangkitkan otomatis dari teks.
+        try {
+            $audioIdPath = $request->hasFile('audio_id')
+                ? $request->file('audio_id')->storeAs('audio', uniqid() . '.mp3', 'public')
+                : $tts->generate($request->nama_id, config('tts.voice_id'));
+
+            $audioEnPath = $request->hasFile('audio_en')
+                ? $request->file('audio_en')->storeAs('audio', uniqid() . '.mp3', 'public')
+                : $tts->generate($request->nama_en, config('tts.voice_en'));
+        } catch (\RuntimeException $e) {
+            // bersihkan berkas yang terlanjur tersimpan agar tidak jadi sampah
+            Storage::disk('public')->delete(array_filter([$markerPath, $modelPath, $audioIdPath ?? null]));
+            return back()->withInput()->with('error',
+                'Audio otomatis gagal dibuat (' . $e->getMessage() . '). Pastikan ada koneksi internet, atau unggah berkas audio secara manual.');
+        }
 
         $kelas->vocabularies()->create([
             'category_id'   => $request->category_id,
@@ -77,7 +93,7 @@ class KontenController extends Controller
     }
 
     // update kosakata
-    public function update(Request $request, $id)
+    public function update(Request $request, AudioTtsService $tts, $id)
     {
         $request->validate([
             'nama_id'     => 'required|string|max:100',
@@ -108,16 +124,38 @@ class KontenController extends Controller
             Storage::disk('public')->delete($vocabulary->model_path);
             $data['model_path'] = $request->file('model')->storeAs('models', uniqid() . '.' . $request->file('model')->getClientOriginalExtension(), 'public');
         }
-        if ($request->hasFile('audio_id')) {
-            Storage::disk('public')->delete($vocabulary->audio_id_path);
-            $data['audio_id_path'] = $request->file('audio_id')->storeAs('audio', uniqid() . '.' . $request->file('audio_id')->getClientOriginalExtension(), 'public');
-        }
-        if ($request->hasFile('audio_en')) {
-            Storage::disk('public')->delete($vocabulary->audio_en_path);
-            $data['audio_en_path'] = $request->file('audio_en')->storeAs('audio', uniqid() . '.' . $request->file('audio_en')->getClientOriginalExtension(), 'public');
+        // Audio: unggahan menang; jika tidak, regenerasi TTS saat teksnya berubah.
+        // Berkas lama baru dihapus setelah update() sukses agar tak hilang bila gagal.
+        $oldAudioToDelete = [];
+        try {
+            if ($request->hasFile('audio_id')) {
+                $data['audio_id_path'] = $request->file('audio_id')->storeAs('audio', uniqid() . '.mp3', 'public');
+                $oldAudioToDelete[] = $vocabulary->audio_id_path;
+            } elseif ($vocabulary->nama_id !== $request->nama_id) {
+                $data['audio_id_path'] = $tts->generate($request->nama_id, config('tts.voice_id'));
+                $oldAudioToDelete[] = $vocabulary->audio_id_path;
+            }
+
+            if ($request->hasFile('audio_en')) {
+                $data['audio_en_path'] = $request->file('audio_en')->storeAs('audio', uniqid() . '.mp3', 'public');
+                $oldAudioToDelete[] = $vocabulary->audio_en_path;
+            } elseif ($vocabulary->nama_en !== $request->nama_en) {
+                $data['audio_en_path'] = $tts->generate($request->nama_en, config('tts.voice_en'));
+                $oldAudioToDelete[] = $vocabulary->audio_en_path;
+            }
+        } catch (\RuntimeException $e) {
+            // bersihkan berkas baru yang terlanjur tersimpan sebelum kegagalan
+            Storage::disk('public')->delete(array_filter([
+                $markerChanged ? ($data['marker_path'] ?? null) : null,
+                $data['model_path'] ?? null,
+                $data['audio_id_path'] ?? null,
+            ]));
+            return back()->withInput()->with('error',
+                'Audio otomatis gagal diperbarui (' . $e->getMessage() . '). Pastikan ada koneksi internet, atau unggah berkas audio secara manual.');
         }
 
         $vocabulary->update($data);
+        Storage::disk('public')->delete($oldAudioToDelete);
 
         if ($markerChanged) {
             RecompileMindJob::dispatch($kelas);
