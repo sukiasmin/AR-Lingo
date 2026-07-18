@@ -34,8 +34,8 @@
                 <button type="submit" class="btn btn-primary btn-block">Masuk</button>
             </form>
         </div>
-        <p style="text-align:center;margin-top:16px;">
-            <a href="{{ route('landing') }}" style="color:rgba(255,255,255,0.8)">← Kembali</a>
+        <p class="auth-back">
+            <a href="{{ route('landing') }}">Kembali</a>
         </p>
     </div>
 </div>

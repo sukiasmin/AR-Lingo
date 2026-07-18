@@ -82,13 +82,11 @@
 @endphp
 
 @if(!$mindPath || $vocabularies->isEmpty())
-<div style="min-height:100vh;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;">
-    <div style="font-size:3rem;margin-bottom:16px;">⚠️</div>
-    <h2 style="margin-bottom:8px;">Konten AR Belum Siap</h2>
-    <p style="color:rgba(255,255,255,0.7);margin-bottom:24px;">
-        Marker belum dikompilasi. Guru perlu menambahkan konten dan menunggu proses selesai.
-    </p>
-    <a href="{{ url()->previous() }}" class="btn btn-outline" style="color:#fff;border-color:#fff;">← Kembali</a>
+<div class="ar-empty">
+    <div class="icon">⚠️</div>
+    <h2>Konten AR Belum Siap</h2>
+    <p>Marker belum dikompilasi. Guru perlu menambahkan konten dan menunggu proses selesai.</p>
+    <a href="{{ url()->previous() }}" class="btn btn-outline">← Kembali</a>
 </div>
 @else
 

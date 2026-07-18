@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $guru = User::create([
-            'name'     => 'Guru Demo',
+            'name'     => 'Guru',
             'username' => 'guru',
             'password' => Hash::make('password'),
             'role'     => 'guru',
@@ -22,8 +22,8 @@ class DatabaseSeeder extends Seeder
 
         $kelas = Classes::create([
             'user_id'    => $guru->id,
-            'nama_kelas' => 'Kelas Demo',
-            'kode_kelas' => 'DEMO01',
+            'nama_kelas' => 'Kelas Utama',
+            'kode_kelas' => 'KELAS1',
         ]);
 
         MindTarget::create([

@@ -8,15 +8,10 @@
 </head>
 <body>
 <div class="home-page">
-    <div class="landing-logo" style="font-size:2rem;margin-bottom:8px;">AR<span>Lingo</span></div>
-    <p class="home-greeting">Halo, {{ session('guru_name') }}! 👋</p>
-    @if($kelas)
-        <p class="home-kelas">Kelas: {{ $kelas->nama_kelas }} · Kode: <strong>{{ $kelas->kode_kelas }}</strong></p>
-        @if($kelas->mindTarget && $kelas->mindTarget->compiled_at)
-            <p style="color:rgba(255,255,255,0.6);font-size:0.85rem;margin-top:-32px;margin-bottom:32px;">
-                Marker diperbarui {{ $kelas->mindTarget->compiled_at->diffForHumans() }}
-            </p>
-        @endif
+    <div class="landing-logo sm">AR<span>Lingo</span></div>
+    <p class="home-greeting">Role: Guru</p>
+    @if($kelas && $kelas->mindTarget && $kelas->mindTarget->compiled_at)
+        <p class="home-note">Marker diperbarui {{ $kelas->mindTarget->compiled_at->diffForHumans() }}</p>
     @endif
 
     <div class="home-menu">
@@ -25,7 +20,7 @@
             <span class="icon">📷</span>
             <div>
                 <div>Masuk Mode AR</div>
-                <div style="font-size:0.8rem;font-weight:400;color:var(--text-light)">Scan marker kosakata</div>
+                <div class="sub">Scan marker kosakata</div>
             </div>
         </a>
         @endif
@@ -33,14 +28,7 @@
             <span class="icon">📚</span>
             <div>
                 <div>Kelola Konten</div>
-                <div style="font-size:0.8rem;font-weight:400;color:var(--text-light)">Tambah, edit, hapus kosakata</div>
-            </div>
-        </a>
-        <a href="{{ route('guru.petunjuk') }}" class="home-menu-btn">
-            <span class="icon">❓</span>
-            <div>
-                <div>Petunjuk</div>
-                <div style="font-size:0.8rem;font-weight:400;color:var(--text-light)">Cara penggunaan aplikasi</div>
+                <div class="sub">Tambah, edit, hapus kosakata</div>
             </div>
         </a>
         <form action="{{ route('guru.logout') }}" method="POST">

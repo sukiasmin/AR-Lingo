@@ -17,12 +17,32 @@ class KontenController extends Controller
         return Classes::where('user_id', session('guru_id'))->firstOrFail();
     }
 
-    // daftar kosakata
-    public function index()
+    // daftar kosakata (pencarian nama, filter kategori, sort abjad)
+    public function index(Request $request)
     {
         $kelas = $this->getKelas();
-        $vocabularies = $kelas->vocabularies()->with('category')->orderBy('id')->paginate(10);
-        return view('guru.konten.index', compact('vocabularies', 'kelas'));
+        $q        = $request->query('q');
+        $kategori = $request->query('kategori');
+        $sort     = in_array($request->query('sort'), ['nama_id', 'nama_en']) ? $request->query('sort') : null;
+        $dir      = $request->query('dir') === 'desc' ? 'desc' : 'asc';
+
+        $vocabularies = $kelas->vocabularies()
+            ->with('category')
+            ->when($q, fn ($query) => $query->where(fn ($w) => $w
+                ->where('nama_id', 'like', "%{$q}%")
+                ->orWhere('nama_en', 'like', "%{$q}%")))
+            ->when($kategori, fn ($query) => $query->where('category_id', $kategori))
+            ->when($sort,
+                fn ($query) => $query->orderBy($sort, $dir),
+                fn ($query) => $query->orderBy('id'))
+            ->paginate(10)
+            ->withQueryString();
+
+        $categories = Category::all();
+
+        return view('guru.konten.index', compact(
+            'vocabularies', 'kelas', 'categories', 'q', 'kategori', 'sort', 'dir'
+        ));
     }
 
     // form tambah kosakata
@@ -41,7 +61,6 @@ class KontenController extends Controller
             'category_id'  => 'required|exists:categories,id',
             'marker'       => ['required', 'file', 'max:5120', 'extensions:png,jpg,jpeg'],
             'model'        => ['required', 'file', 'max:20480', 'extensions:glb,gltf'],
-            // audio opsional: bila kosong dibuat otomatis dari teks via TTS
             'audio_id'     => ['nullable', 'file', 'max:5120', 'extensions:mp3'],
             'audio_en'     => ['nullable', 'file', 'max:5120', 'extensions:mp3'],
         ]);
@@ -51,7 +70,7 @@ class KontenController extends Controller
         $markerPath  = $request->file('marker')->storeAs('markers',  uniqid() . '.' . $request->file('marker')->getClientOriginalExtension(), 'public');
         $modelPath   = $request->file('model')->storeAs('models',    uniqid() . '.' . $request->file('model')->getClientOriginalExtension(), 'public');
 
-        // Audio: pakai unggahan bila ada; jika tidak, bangkitkan otomatis dari teks.
+        // TTS
         try {
             $audioIdPath = $request->hasFile('audio_id')
                 ? $request->file('audio_id')->storeAs('audio', uniqid() . '.mp3', 'public')
@@ -61,7 +80,6 @@ class KontenController extends Controller
                 ? $request->file('audio_en')->storeAs('audio', uniqid() . '.mp3', 'public')
                 : $tts->generate($request->nama_en, config('tts.voice_en'));
         } catch (\RuntimeException $e) {
-            // bersihkan berkas yang terlanjur tersimpan agar tidak jadi sampah
             Storage::disk('public')->delete(array_filter([$markerPath, $modelPath, $audioIdPath ?? null]));
             return back()->withInput()->with('error',
                 'Audio otomatis gagal dibuat (' . $e->getMessage() . '). Pastikan ada koneksi internet, atau unggah berkas audio secara manual.');
@@ -124,8 +142,8 @@ class KontenController extends Controller
             Storage::disk('public')->delete($vocabulary->model_path);
             $data['model_path'] = $request->file('model')->storeAs('models', uniqid() . '.' . $request->file('model')->getClientOriginalExtension(), 'public');
         }
-        // Audio: unggahan menang; jika tidak, regenerasi TTS saat teksnya berubah.
-        // Berkas lama baru dihapus setelah update() sukses agar tak hilang bila gagal.
+        
+        // TTS
         $oldAudioToDelete = [];
         try {
             if ($request->hasFile('audio_id')) {

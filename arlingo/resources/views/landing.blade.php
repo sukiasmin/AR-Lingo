@@ -17,11 +17,19 @@
             <div class="landing-card-title">Guru</div>
             <div class="landing-card-desc">Kelola konten & kelas</div>
         </a>
-        <a href="{{ route('murid.home') }}" class="landing-card">
+        @if($kelas)
+        <a href="{{ route('ar.show', $kelas->kode_kelas) }}" class="landing-card">
             <div class="landing-card-icon">🎒</div>
             <div class="landing-card-title">Murid</div>
-            <div class="landing-card-desc">Mulai belajar</div>
+            <div class="landing-card-desc">Mulai belajar dengan AR</div>
         </a>
+        @else
+        <div class="landing-card disabled">
+            <div class="landing-card-icon">🎒</div>
+            <div class="landing-card-title">Murid</div>
+            <div class="landing-card-desc">Belum ada kelas tersedia</div>
+        </div>
+        @endif
     </div>
 </div>
 </body>

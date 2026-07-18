@@ -31,14 +31,14 @@ class AuthController extends Controller
             return back()->with('error', 'Username atau password salah.')->withInput();
         }
 
-        session(['guru_id' => $user->id, 'guru_name' => $user->name]);
+        session(['guru_id' => $user->id]);
         return redirect()->route('guru.home');
     }
 
     // logout guru
     public function logout(Request $request)
     {
-        $request->session()->forget(['guru_id', 'guru_name']);
+        $request->session()->forget('guru_id');
         return redirect()->route('landing');
     }
 }

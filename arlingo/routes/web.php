@@ -5,7 +5,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KontenController;
 use App\Http\Controllers\LandingController;
-use App\Http\Controllers\PetunjukController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
@@ -23,12 +22,8 @@ Route::middleware('auth.guru')->group(function () {
     Route::get('/guru/konten/{id}/edit', [KontenController::class, 'edit'])->name('guru.konten.edit');
     Route::put('/guru/konten/{id}', [KontenController::class, 'update'])->name('guru.konten.update');
     Route::delete('/guru/konten/{id}', [KontenController::class, 'destroy'])->name('guru.konten.destroy');
-    Route::get('/guru/petunjuk', [PetunjukController::class, 'index'])->name('guru.petunjuk');
 });
 
-// Murid — tanpa login/enroll, langsung ke beranda
-Route::get('/murid/home', [HomeController::class, 'murid'])->name('murid.home');
-
-// AR
+// AR — murid mengakses langsung dari landing tanpa login
 Route::get('/ar/{kode_kelas}', [ARController::class, 'show'])->name('ar.show');
 Route::post('/ar/vocab/{id}/position', [ARController::class, 'savePosition'])->name('ar.vocab.position');

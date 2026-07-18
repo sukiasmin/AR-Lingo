@@ -1,6 +1,3 @@
-// kompilasi banyak gambar marker jadi satu file .mind (tanpa browser)
-// pakai: node compile.js --images="a.png,b.png" --out="hasil.mind"
-
 import * as tf from '@tensorflow/tfjs';
 import fs from 'fs';
 import path from 'path';
@@ -30,7 +27,7 @@ class NodeCompiler extends CompilerBase {
             width: img.width,
             height: img.height,
             getContext: () => ({
-                drawImage: () => {},  // no-op
+                drawImage: () => { },  // no-op
                 getImageData: () => ({ data: rgba }),
             }),
         };
@@ -78,7 +75,7 @@ const getArg = (name) => {
 };
 
 const imagesArg = getArg('images');
-const outPath   = getArg('out');
+const outPath = getArg('out');
 
 if (!imagesArg || !outPath) {
     console.error(JSON.stringify({ error: 'Missing --images or --out argument' }));
@@ -95,7 +92,7 @@ if (imagePaths.length === 0) {
 try {
     const images = imagePaths.map(decodeImage);
     const compiler = new NodeCompiler();
-    await compiler.compileImageTargets(images, () => {});
+    await compiler.compileImageTargets(images, () => { });
     const exported = compiler.exportData();
 
     const outDir = path.dirname(outPath);
