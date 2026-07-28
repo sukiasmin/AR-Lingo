@@ -15,7 +15,6 @@ class ARController extends Controller
             ->with(['vocabularies.category', 'mindTarget'])
             ->firstOrFail();
 
-        // AR publik: murid boleh melihat tanpa login. Kontrol edit khusus guru.
         $isGuru = session('guru_id') && $kelas->user_id == session('guru_id');
 
         $vocabularies = $kelas->vocabularies()->orderBy('target_index')->get();

@@ -24,7 +24,7 @@ def main() -> None:
 
     try:
         asyncio.run(synthesize(text, args.voice, args.out))
-    except Exception as exc:  # noqa: BLE001 — laporkan semua kegagalan ke Laravel
+    except Exception as exc: 
         print(str(exc), file=sys.stderr)
         sys.exit(1)
 

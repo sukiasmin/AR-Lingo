@@ -17,7 +17,6 @@ class KontenController extends Controller
         return Classes::where('user_id', session('guru_id'))->firstOrFail();
     }
 
-    // daftar kosakata (pencarian nama, filter kategori, sort abjad)
     public function index(Request $request)
     {
         $kelas = $this->getKelas();
@@ -162,7 +161,6 @@ class KontenController extends Controller
                 $oldAudioToDelete[] = $vocabulary->audio_en_path;
             }
         } catch (\RuntimeException $e) {
-            // bersihkan berkas baru yang terlanjur tersimpan sebelum kegagalan
             Storage::disk('public')->delete(array_filter([
                 $markerChanged ? ($data['marker_path'] ?? null) : null,
                 $data['model_path'] ?? null,

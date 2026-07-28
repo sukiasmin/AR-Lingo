@@ -7,27 +7,23 @@ import jpegJs from 'jpeg-js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// pakai backend CPU (tanpa WebGL)
 await tf.setBackend('cpu');
 await tf.ready();
 
-// daftarkan kernel CPU mind-ar
 await import('./node_modules/mind-ar/src/image-target/detector/kernels/cpu/index.js');
 
 const { CompilerBase } = await import('./node_modules/mind-ar/src/image-target/compiler-base.js');
 const { buildTrackingImageList } = await import('./node_modules/mind-ar/src/image-target/image-list.js');
 const { extractTrackingFeatures } = await import('./node_modules/mind-ar/src/image-target/tracker/extract-utils.js');
 
-// compiler versi Node (tanpa canvas browser)
 class NodeCompiler extends CompilerBase {
     createProcessCanvas(img) {
-        // data RGBA hasil decode gambar
         const rgba = img.__rgbaData;
         return {
             width: img.width,
             height: img.height,
             getContext: () => ({
-                drawImage: () => { },  // no-op
+                drawImage: () => { },
                 getImageData: () => ({ data: rgba }),
             }),
         };
@@ -52,7 +48,6 @@ class NodeCompiler extends CompilerBase {
     }
 }
 
-// decode gambar ke RGBA
 function decodeImage(filePath) {
     const ext = path.extname(filePath).toLowerCase();
     const buf = fs.readFileSync(filePath);

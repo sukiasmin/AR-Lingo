@@ -6,7 +6,7 @@ use App\Models\Classes;
 
 class LandingController extends Controller
 {
-    // landing page — murid langsung masuk Mode AR kelas yang tersedia
+    // landing page murid
     public function index()
     {
         $kelas = Classes::first();

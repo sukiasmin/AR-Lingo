@@ -92,7 +92,7 @@
 </div>
 
 <script>
-// Ganti preview ke gambar baru saat file dipilih; kembali ke marker lama bila dibatalkan.
+// Preview gambar terbaru.
 const markerInput = document.getElementById('markerInput');
 const markerPreview = document.getElementById('markerPreview');
 if (markerInput && markerPreview) {

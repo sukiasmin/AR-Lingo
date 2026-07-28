@@ -8,15 +8,6 @@ use Illuminate\Support\Facades\Storage;
 
 class AudioTtsService
 {
-    /**
-     * Buat berkas MP3 dari teks memakai edge-tts (via skrip Python).
-     *
-     * Mengembalikan path relatif pada disk "public" (mis. "audio/abc123.mp3")
-     * dengan pola yang sama seperti audio hasil unggahan guru, sehingga bisa
-     * langsung disimpan ke kolom audio_id_path / audio_en_path.
-     *
-     * @throws \RuntimeException bila pembuatan audio gagal (mis. tanpa internet).
-     */
     public function generate(string $text, string $voice): string
     {
         $text = trim($text);
@@ -33,10 +24,6 @@ class AudioTtsService
         $outFile  = $outDir . DIRECTORY_SEPARATOR . $filename;
         $script   = base_path('scripts/tts/generate.py');
 
-        // Di Windows, `php artisan serve` menyaring environment dan bisa tidak
-        // meneruskan SystemRoot ke proses anak. Tanpa itu, inisialisasi Winsock
-        // Python gagal ("WinError 10106") saat `import asyncio`. Kita injeksikan
-        // ulang secara eksplisit agar TTS tetap jalan di balik web server.
         $env = [];
         if (PHP_OS_FAMILY === 'Windows') {
             $env['SystemRoot'] = getenv('SystemRoot') ?: getenv('windir') ?: 'C:\\Windows';

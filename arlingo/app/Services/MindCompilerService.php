@@ -23,7 +23,6 @@ class MindCompilerService
 
         $resolvePath = fn($markerPath) => Storage::disk('public')->path($markerPath);
 
-        // ambil hanya marker yang filenya ada
         $validVocabs = $vocabularies->filter(fn($v) => file_exists($resolvePath($v->marker_path)))->values();
 
         if ($validVocabs->isEmpty()) {
@@ -49,7 +48,7 @@ class MindCompilerService
 
         $output = json_decode(trim($result->output()), true);
         $totalTargets = $output['total_targets'] ?? $validVocabs->count();
-        // set target_index tiap vocab dari urutan hasil kompilasi
+
         $order = $output['order'] ?? $validVocabs->keys()->toArray();
 
         foreach ($order as $targetIndex => $imageIndex) {

@@ -51,7 +51,6 @@
         mesh.position.z -= center.z * k;
         mesh.position.y -= box.min.y * k;
 
-        // biar model gak hilang dari render
         mesh.traverse((n) => { n.frustumCulled = false; });
         mesh.updateMatrixWorld(true);
     }
@@ -379,7 +378,7 @@ function updateNav() {
     currentModel.object3D.getWorldPosition(_navPos);
     _navPos.project(cam);
 
-    const behind = _navPos.z > 1;            // objek di belakang kamera
+    const behind = _navPos.z > 1;           
     let nx = _navPos.x, ny = _navPos.y;
     const onScreen = !behind && nx >= -1 && nx <= 1 && ny >= -1 && ny <= 1;
 
@@ -391,13 +390,13 @@ function updateNav() {
     const W = window.innerWidth, H = window.innerHeight;
     const cx = W / 2, cy = H / 2;
     let dx = nx, dy = -ny;
-    const margin = 84;                        // jarak aman dari tepi
+    const margin = 84;                      
     const s = Math.min((cx - margin) / (Math.abs(dx) || 1e-6),
                        (cy - margin) / (Math.abs(dy) || 1e-6));
     navArrow.classList.add('show');
     navArrow.style.left = (cx + dx * s) + 'px';
     navArrow.style.top  = (cy + dy * s) + 'px';
-    // putar panah supaya menunjuk ke objek
+    
     navRotor.style.transform = 'rotate(' + Math.atan2(dx, -dy) + 'rad)';
 }
 requestAnimationFrame(updateNav);

@@ -110,9 +110,8 @@
 </div>
 
 <script>
-// Filter hidup: pencarian, sort abjad (klik header nama), dan filter kategori
-// (klik header Kategori) — semuanya tanpa reload. Hasil diambil dari server
-// (fetch), lalu isi kartu tabel diganti di tempat.
+
+// Filter
 const searchForm  = document.getElementById('searchForm');
 const searchInput = document.getElementById('searchInput');
 const vocabCard   = document.getElementById('vocabCard');
@@ -129,9 +128,9 @@ async function loadResults(url) {
         const doc  = new DOMParser().parseFromString(html, 'text/html');
         const fresh = doc.getElementById('vocabCard');
         if (fresh) vocabCard.innerHTML = fresh.innerHTML;
-        history.replaceState(null, '', url); // biar filter tetap ada saat refresh
+        history.replaceState(null, '', url); 
     } catch (err) {
-        // request dibatalkan (aksi berikutnya) atau jaringan gagal — biarkan tampilan lama
+
     }
 }
 

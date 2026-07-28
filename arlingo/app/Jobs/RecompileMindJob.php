@@ -13,7 +13,6 @@ class RecompileMindJob implements ShouldQueue
 
     public function __construct(public Classes $kelas) {}
 
-    // jalankan recompile .mind di background
     public function handle(MindCompilerService $compiler): void
     {
         $compiler->recompile($this->kelas);
