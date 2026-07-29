@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
     <script>
-    //Fungsi untuk mengatur ukuran model 3D agar sesuai dengan marker
+        
     const TARGET_SIZE = 0.5; 
 
     function measureBoxLocal(mesh) {
@@ -29,16 +29,13 @@
         return box;
     }
 
-    // samakan ukuran & posisi model ke standar
     function normalizeModel(mesh) {
-        // ukur kotak model
         const box = measureBoxLocal(mesh);
         if (box.isEmpty()) return;
 
         const size = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
 
-        // skala dari sisi terpanjang
         const largest = Math.max(size.x, size.y, size.z);
         if (!isFinite(largest) || largest <= 0) return;
         const k = TARGET_SIZE / largest;
@@ -46,7 +43,6 @@
         mesh.scale.multiplyScalar(k);
         mesh.position.multiplyScalar(k);
 
-        // tengahkan X/Z, tempelkan dasar ke marker
         mesh.position.x -= center.x * k;
         mesh.position.z -= center.z * k;
         mesh.position.y -= box.min.y * k;
@@ -55,7 +51,6 @@
         mesh.updateMatrixWorld(true);
     }
 
-    // jalankan normalisasi saat model selesai dimuat
     AFRAME.registerComponent('normalize-model', {
         init: function () {
             this.el.addEventListener('model-loaded', () => {
@@ -211,7 +206,6 @@ const btnScaleUp   = document.getElementById('btnScaleUp');
 const btnToggleAdjust = document.getElementById('btnToggleAdjust');
 const adjustPanel     = document.getElementById('adjustPanel');
 
-// buka-tutup panel ukuran & posisi
 btnToggleAdjust.addEventListener('click', () => {
     adjustPanel.classList.toggle('open');
     btnToggleAdjust.classList.toggle('open');
@@ -228,7 +222,6 @@ let currentDbId    = null;
 let modelPos = { x: 0, y: 0, z: 0 };
 const POS_STEP = 0.05;
 
-// pengali ukuran (1.0 = ukuran standar)
 const SCALE_STEPS = [0.4, 0.5, 0.65, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0];
 
 function findClosestStepIndex(scale) {
@@ -297,7 +290,6 @@ document.querySelectorAll('.ar-target').forEach(target => {
         currentModel   = target.querySelector('a-gltf-model');
         currentDbId    = target.dataset.dbId;
 
-        // posisi awal dari nilai tersimpan
         modelPos = {
             x: parseFloat(target.dataset.defaultPosX) || 0,
             y: parseFloat(target.dataset.defaultPosY) || 0,
@@ -305,7 +297,6 @@ document.querySelectorAll('.ar-target').forEach(target => {
         };
         applyPosition();
 
-        // ambil pengali tersimpan (kalau di luar rentang, pakai 1.0)
         const savedMult   = parseFloat(target.dataset.defaultScale);
         const defaultMult = (savedMult >= SCALE_STEPS[0] && savedMult <= SCALE_STEPS[SCALE_STEPS.length - 1])
             ? savedMult : 1.0;
@@ -334,7 +325,7 @@ document.querySelectorAll('.ar-target').forEach(target => {
 btnId.addEventListener('click', () => { stopAllAudio(); if (currentAudioId) currentAudioId.play(); });
 btnEn.addEventListener('click', () => { stopAllAudio(); if (currentAudioEn) currentAudioEn.play(); });
 
-// simpan ukuran & posisi (guru)
+// simpan ukuran & posisi 
 if (btnSave) {
     btnSave.addEventListener('click', () => {
         if (!currentDbId || !currentModel) return;
@@ -363,7 +354,7 @@ if (btnSave) {
     });
 }
 
-// ===== panah penunjuk arah objek =====
+// Panah
 const navArrow  = document.getElementById('arNavArrow');
 const navRotor  = document.getElementById('arNavRotor');
 const navScene  = document.querySelector('a-scene');
@@ -374,7 +365,6 @@ function updateNav() {
     const cam = navScene.camera;
     if (!currentModel || !cam) { navArrow.classList.remove('show'); return; }
 
-    // posisi objek → koordinat layar (NDC)
     currentModel.object3D.getWorldPosition(_navPos);
     _navPos.project(cam);
 
@@ -382,7 +372,6 @@ function updateNav() {
     let nx = _navPos.x, ny = _navPos.y;
     const onScreen = !behind && nx >= -1 && nx <= 1 && ny >= -1 && ny <= 1;
 
-    // objek terlihat → sembunyikan panah
     if (onScreen) { navArrow.classList.remove('show'); return; }
 
     if (behind) { nx = -nx; ny = -ny; }

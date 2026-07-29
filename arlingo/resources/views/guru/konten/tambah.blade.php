@@ -102,7 +102,6 @@
 </div>
 
 <script>
-// Preview gambar marker sebelum di-upload.
 document.getElementById('markerInput').addEventListener('change', function (e) {
     const file = e.target.files[0];
     const img  = document.getElementById('markerPreview');
@@ -110,7 +109,6 @@ document.getElementById('markerInput').addEventListener('change', function (e) {
     else { img.style.display = 'none'; }
 });
 
-// Tampilkan nama berkas terpilih di bawah input objek 3D & audio.
 ['modelInput', 'audioIdInput', 'audioEnInput'].forEach(id => {
     const input = document.getElementById(id);
     input.addEventListener('change', () => {
@@ -126,7 +124,6 @@ document.getElementById('markerInput').addEventListener('change', function (e) {
     });
 });
 
-// Cegah klik ganda: proses simpan (upload + pembuatan audio) butuh waktu.
 document.getElementById('formTambah').addEventListener('submit', function () {
     const btn = document.getElementById('btnSubmit');
     btn.disabled = true;

@@ -96,7 +96,6 @@
         </div>
         {{ $vocabularies->links('vendor.pagination.simple') }}
 
-        {{-- menu filter kategori (muncul saat header Kategori diklik) --}}
         <div class="th-menu" id="kategoriMenu">
             <button type="button" data-kategori="" class="{{ !$kategori ? 'active' : '' }}">Semua Kategori</button>
             @foreach($categories as $cat)
@@ -111,7 +110,6 @@
 
 <script>
 
-// Filter
 const searchForm  = document.getElementById('searchForm');
 const searchInput = document.getElementById('searchInput');
 const vocabCard   = document.getElementById('vocabCard');
@@ -128,13 +126,12 @@ async function loadResults(url) {
         const doc  = new DOMParser().parseFromString(html, 'text/html');
         const fresh = doc.getElementById('vocabCard');
         if (fresh) vocabCard.innerHTML = fresh.innerHTML;
-        history.replaceState(null, '', url); 
+        history.replaceState(null, '', url);
     } catch (err) {
 
     }
 }
 
-// ubah parameter URL lalu muat ulang hasil (halaman kembali ke 1)
 function applyParams(mutate) {
     const url = new URL(window.location);
     mutate(url.searchParams);
@@ -150,10 +147,7 @@ searchInput.addEventListener('input', () => {
     }, 300);
 });
 
-// Klik header — pakai event delegation di kartu supaya tetap hidup
-// setelah isi kartu diganti oleh loadResults().
 vocabCard.addEventListener('click', e => {
-    // sort abjad: klik pertama A-Z, klik lagi Z-A
     const sortTh = e.target.closest('.th-sort');
     if (sortTh) {
         const col = sortTh.dataset.sort;
@@ -165,7 +159,6 @@ vocabCard.addEventListener('click', e => {
         return;
     }
 
-    // buka/tutup menu kategori tepat di bawah header-nya
     const katTh = e.target.closest('.th-kategori');
     if (katTh) {
         const menu = document.getElementById('kategoriMenu');
@@ -179,7 +172,6 @@ vocabCard.addEventListener('click', e => {
         return;
     }
 
-    // pilih kategori dari menu
     const katBtn = e.target.closest('#kategoriMenu button');
     if (katBtn) {
         const id = katBtn.dataset.kategori;
@@ -187,7 +179,6 @@ vocabCard.addEventListener('click', e => {
     }
 });
 
-// klik di luar menu → tutup
 document.addEventListener('click', e => {
     if (!e.target.closest('.th-kategori') && !e.target.closest('#kategoriMenu')) {
         const menu = document.getElementById('kategoriMenu');

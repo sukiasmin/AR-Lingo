@@ -92,7 +92,6 @@
 </div>
 
 <script>
-// Preview gambar terbaru.
 const markerInput = document.getElementById('markerInput');
 const markerPreview = document.getElementById('markerPreview');
 if (markerInput && markerPreview) {

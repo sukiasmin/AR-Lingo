@@ -1,4 +1,3 @@
-/* AR Lingo — Global Styles */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -133,7 +132,6 @@ tbody tr:last-child td { border-bottom: none; }
 tbody tr:hover { background: #f7faff; }
 .table-marker-img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
 
-/* Header tabel interaktif: sort abjad & filter kategori */
 #vocabCard { position: relative; }
 th.th-sort, th.th-kategori { cursor: pointer; user-select: none; white-space: nowrap; }
 th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
@@ -179,7 +177,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
 .pagination span.current { background: var(--primary); color: #fff; border-color: var(--primary); }
 .pagination a:hover { background: var(--bg); }
 
-/* Landing */
 .landing-page {
     min-height: 100vh;
     background: linear-gradient(135deg, #4A90E2 0%, #2C6FBF 100%);
@@ -212,7 +209,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
 .landing-card-title { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
 .landing-card-desc { font-size: 0.88rem; color: var(--text-light); }
 
-/* Auth */
 .auth-page {
     min-height: 100vh;
     background: linear-gradient(135deg, #4A90E2 0%, #2C6FBF 100%);
@@ -229,7 +225,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
 .auth-back { text-align: center; margin-top: 16px; }
 .auth-back a { color: rgba(255,255,255,0.8); }
 
-/* Home */
 .home-page {
     min-height: 100vh;
     background: linear-gradient(135deg, #4A90E2 0%, #2C6FBF 100%);
@@ -269,7 +264,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
 .badge-warning { background: #fff3cd; color: #856404; }
 .badge-info    { background: #d1ecf1; color: #0c5460; }
 
-/* AR */
 .ar-page { background: #000; min-height: 100vh; position: relative; overflow: hidden; }
 .ar-ui-overlay {
     position: fixed;
@@ -299,7 +293,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
 .ar-word-en { font-size: 1.2rem; color: rgba(255,255,255,0.8); margin-bottom: 12px; }
 .ar-audio-buttons { display: flex; gap: 8px; justify-content: center; }
 
-/* Tombol toggle panel Ukuran & Posisi */
 .ar-toggle-adjust {
     margin-top: 12px;
     width: 100%;
@@ -322,7 +315,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
 .ar-toggle-adjust .toggle-chevron { transition: transform 0.25s; font-size: 0.8rem; }
 .ar-toggle-adjust.open .toggle-chevron { transform: rotate(180deg); }
 
-/* Panel kontrol yang bisa dibuka-tutup */
 .ar-adjust-panel {
     max-height: 0;
     overflow: hidden;
@@ -442,7 +434,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
 }
 .ar-scan-hint .hint-icon { font-size: 3rem; margin-bottom: 8px; }
 
-/* Penunjuk arah objek 3D (gaya Google Maps / GTA) */
 .ar-nav-arrow {
     position: fixed;
     left: 0; top: 0;
@@ -488,7 +479,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
     white-space: nowrap;
 }
 
-/* Halaman AR belum siap */
 .ar-empty {
     min-height: 100vh;
     background: #111;
@@ -505,7 +495,6 @@ th.th-sort:hover, th.th-kategori:hover { color: var(--primary); }
 .ar-empty p { color: rgba(255,255,255,0.7); margin-bottom: 24px; }
 .ar-empty .btn-outline { color: #fff; border-color: #fff; }
 
-/* Responsive */
 @media (max-width: 600px) {
     .landing-cards { flex-direction: column; }
     .page-container { padding: 16px; }

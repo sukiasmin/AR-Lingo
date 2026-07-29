@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 
-// Guru
 Route::get('/guru/login', [AuthController::class, 'showLogin'])->name('guru.login');
 Route::post('/guru/login', [AuthController::class, 'login'])->name('guru.login.post');
 Route::post('/guru/logout', [AuthController::class, 'logout'])->name('guru.logout');
@@ -24,6 +23,5 @@ Route::middleware('auth.guru')->group(function () {
     Route::delete('/guru/konten/{id}', [KontenController::class, 'destroy'])->name('guru.konten.destroy');
 });
 
-// AR — murid mengakses langsung dari landing tanpa login
 Route::get('/ar/{kode_kelas}', [ARController::class, 'show'])->name('ar.show');
 Route::post('/ar/vocab/{id}/position', [ARController::class, 'savePosition'])->name('ar.vocab.position');
